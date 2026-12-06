@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" class="light">
+<html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -23,14 +23,8 @@
             sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
           },
           colors: {
-            canvas: {
-              light: '#F5F5F7',
-              dark: '#000000'
-            },
-            surface: {
-              light: '#FFFFFF',
-              dark: '#1C1C1E'
-            },
+            canvas: '#0F172A',
+            surface: '#1E293B',
             swim: {
               50: '#EFF6FF',
               100: '#DBEAFE',
@@ -68,7 +62,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- jsPDF & jsPDF-AutoTable für sauberen PDF-Export -->
+  <!-- jsPDF & jsPDF-AutoTable -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
@@ -76,38 +70,42 @@
     html, body {
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
-      -webkit-font-smoothing: antialiased;
     }
     body {
-      background-color: #F5F5F7;
-      color: #1D1D1F;
+      background-color: #F8FAFC;
+      color: #0F172A;
     }
     .dark body {
-      background-color: #000000;
-      color: #F5F5F7;
+      background-color: #07090E;
+      color: #F8FAFC;
     }
-    /* iOS Card Blur & Schatten */
     .ios-card {
       background-color: #FFFFFF;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-      border-radius: 24px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
     .dark .ios-card {
-      background-color: #1C1C1E;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+      background-color: #161B22;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    textarea {
+      field-sizing: content;
     }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
     ::-webkit-scrollbar-thumb {
-      background: #C7C7CC;
+      background: #CBD5E1;
       border-radius: 9999px;
     }
     .dark ::-webkit-scrollbar-thumb {
-      background: #3A3A3C;
+      background: #334155;
     }
     @media print {
       .no-print { display: none !important; }
@@ -115,117 +113,75 @@
     }
   </style>
 </head>
-<body class="font-sans antialiased pb-28 md:pb-16 transition-colors duration-200">
+<body class="font-sans antialiased pb-24 md:pb-12 transition-colors duration-200">
 
-  <!-- Top Navigation Header (Apple iOS Navigation Bar Stil) -->
-  <header class="sticky top-0 z-30 bg-white/80 dark:bg-[#1C1C1E]/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 no-print">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">TrainingsLog</h1>
-        <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">Triathlon Trainingsplanung &amp; Log</p>
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-[#121620]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 no-print transition-colors">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-none truncate">TrainingsLog</h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">Trainingstagebuch</p>
+        </div>
       </div>
 
-      <!-- Rechte Aktionsleiste -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- iOS Segmented Control für Dark / Light Mode -->
-        <div class="relative flex items-center bg-slate-200/70 dark:bg-[#2C2C2E] p-1 rounded-xl border border-slate-300/50 dark:border-white/10 shadow-2xs">
-          <button
-            id="btn-mode-light"
-            type="button"
-            onclick="applyTheme('light')"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition z-10"
-            title="Heller Modus"
-          >
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- iOS-artiger Schieberegler für Dark / Light Mode -->
+        <div class="flex items-center bg-slate-100 dark:bg-[#1C212D] p-1 rounded-xl border border-slate-200 dark:border-white/10">
+          <button type="button" onclick="setTheme('light')" id="theme-btn-light" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400">
             <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i>
-            <span class="hidden md:inline">Hell</span>
+            <span class="hidden sm:inline">Light</span>
           </button>
-          <button
-            id="btn-mode-dark"
-            type="button"
-            onclick="applyTheme('dark')"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition z-10"
-            title="Dunkler Modus"
-          >
-            <i data-lucide="moon" class="w-3.5 h-3.5 text-indigo-400"></i>
-            <span class="hidden md:inline">Dunkel</span>
+          <button type="button" onclick="setTheme('dark')" id="theme-btn-dark" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400">
+            <i data-lucide="moon" class="w-3.5 h-3.5 text-blue-400"></i>
+            <span class="hidden sm:inline">Dark</span>
           </button>
         </div>
 
         <!-- Import & Backup Button -->
-        <button
-          id="btn-import-open"
-          type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#2C2C2E] hover:bg-slate-50 dark:hover:bg-[#3A3A3C] active:scale-[0.98] transition text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 shadow-2xs"
-        >
-          <i data-lucide="database" class="w-4 h-4 text-slate-500 dark:text-slate-400"></i>
-          <span class="font-semibold tracking-tight">Import &amp; Backup</span>
+        <button id="btn-import-open" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1C212D] hover:bg-slate-50 dark:hover:bg-[#252C3D] transition text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+          <i data-lucide="folder-up" class="w-4 h-4 text-slate-500 dark:text-slate-400"></i>
+          <span class="font-semibold">Daten</span>
         </button>
 
         <!-- PDF Export Button -->
-        <button
-          id="btn-export-pdf"
-          type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 active:scale-[0.98] transition text-xs sm:text-sm font-semibold text-white dark:text-slate-900 shadow-xs"
-        >
+        <button id="btn-export-pdf" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-xs sm:text-sm font-semibold text-white dark:text-slate-900 transition shadow-xs">
           <i data-lucide="file-down" class="w-4 h-4"></i>
-          <span>PDF<span class="hidden sm:inline"> Export</span></span>
+          <span>PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Reiternavigation Bar -->
+    <div class="border-t border-slate-200/60 dark:border-white/10 bg-slate-100/70 dark:bg-[#0B0F17]/70 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto flex items-center gap-2 py-2 overflow-x-auto">
+        <button type="button" onclick="switchTab('weekly')" id="tab-btn-weekly" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm flex items-center gap-2">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>Wochenübersicht</span>
+        </button>
+        <button type="button" onclick="switchTab('yearly')" id="tab-btn-yearly" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-2">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Jahresübersicht</span>
+        </button>
+        <button type="button" onclick="switchTab('forecast')" id="tab-btn-forecast" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-2">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span>Prognose</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Haupt-Reiternavigation (iOS Segmented Tabs) -->
-  <nav aria-label="Hauptnavigation" class="bg-white/70 dark:bg-[#1C1C1E]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 no-print sticky top-16 z-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-2 py-2 overflow-x-auto">
-      <button
-        type="button"
-        onclick="switchTab('week')"
-        id="tab-btn-week"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs"
-      >
-        <i data-lucide="calendar-days" class="w-4 h-4"></i>
-        <span>Wochenübersicht</span>
-      </button>
-
-      <button
-        type="button"
-        onclick="switchTab('year')"
-        id="tab-btn-year"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#3A3A3C]"
-      >
-        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-        <span>Jahresübersicht (52 KW)</span>
-      </button>
-
-      <button
-        type="button"
-        onclick="switchTab('forecast')"
-        id="tab-btn-forecast"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#3A3A3C]"
-      >
-        <i data-lucide="trending-up" class="w-4 h-4"></i>
-        <span>Prognose &amp; Hochrechnung</span>
-      </button>
-    </div>
-  </nav>
-
   <!-- Hauptinhalt -->
   <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6">
 
-    <!-- REITER 1: WOCHENÜBERSICHT -->
-    <div id="tab-content-week" class="space-y-6">
+    <!-- REITER 1: Wochenübersicht -->
+    <div id="tab-content-weekly" class="space-y-6">
       <!-- Wochen-Navigation Bar -->
-      <section aria-label="Wochenauswahl" class="ios-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <section aria-label="Wochenauswahl" class="ios-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <button
-            id="btn-prev-week"
-            type="button"
-            class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#2C2C2E] hover:bg-slate-100 dark:hover:bg-[#3A3A3C] active:scale-95 transition text-slate-700 dark:text-slate-200"
-            title="Vorherige Woche"
-          >
+          <button id="btn-prev-week" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1C212D] hover:bg-slate-100 dark:hover:bg-[#252C3D] active:scale-95 transition text-slate-700 dark:text-slate-200" title="Vorherige Woche">
             <i data-lucide="chevron-left" class="w-5 h-5"></i>
           </button>
-
           <div class="px-2 sm:px-3">
             <div class="flex items-center gap-2">
               <h2 id="week-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">KW 49 / 2026</h2>
@@ -233,62 +189,43 @@
             </div>
             <p id="week-range" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">30. Nov – 06. Dez 2026</p>
           </div>
-
-          <button
-            id="btn-next-week"
-            type="button"
-            class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#2C2C2E] hover:bg-slate-100 dark:hover:bg-[#3A3A3C] active:scale-95 transition text-slate-700 dark:text-slate-200"
-            title="Nächste Woche"
-          >
+          <button id="btn-next-week" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1C212D] hover:bg-slate-100 dark:hover:bg-[#252C3D] active:scale-95 transition text-slate-700 dark:text-slate-200" title="Nächste Woche">
             <i data-lucide="chevron-right" class="w-5 h-5"></i>
           </button>
         </div>
-
         <div class="flex items-center gap-2 ml-auto">
-          <button
-            id="btn-today-week"
-            type="button"
-            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#2C2C2E] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition"
-          >
-            Heute
-          </button>
-          <button
-            id="btn-add-global"
-            type="button"
-            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-xs sm:text-sm font-semibold text-slate-900 dark:text-white transition"
-          >
+          <button id="btn-today-week" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#1C212D] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition">Heute</button>
+          <button id="btn-add-global" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1C212D] hover:bg-slate-200 dark:hover:bg-[#252C3D] text-xs sm:text-sm font-semibold text-slate-900 dark:text-white transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Einheit hinzufügen</span>
           </button>
         </div>
       </section>
 
-      <!-- Wochen-Dashboard (Gesamtübersicht) -->
+      <!-- Wochen-Dashboard -->
       <section aria-label="Wochen-Dashboard" class="ios-card p-4 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-100 dark:border-white/10 pb-4">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400">Wochenübersicht</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Wochenübersicht</span>
             <div class="flex items-baseline gap-3 mt-1">
               <p id="dash-total-time" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">0h 00m</p>
               <span id="dash-total-sessions" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">0 Einheiten</span>
             </div>
           </div>
-
           <div class="w-full sm:w-72 md:w-96 space-y-1.5">
             <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
               <span>Zeitverteilung nach Disziplin</span>
               <span id="dash-distribution-label">0%</span>
             </div>
-            <div id="dash-distribution-bar" class="h-2.5 w-full bg-slate-100 dark:bg-[#2C2C2E] rounded-full overflow-hidden flex gap-0.5"></div>
+            <div id="dash-distribution-bar" class="h-2.5 w-full bg-slate-100 dark:bg-[#252C3D] rounded-full overflow-hidden flex gap-0.5"></div>
           </div>
         </div>
 
-        <!-- 4 Disziplin-Karten -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="rounded-2xl bg-swim-50/70 dark:bg-blue-950/40 border border-swim-100 dark:border-blue-900/50 p-3.5 sm:p-4 flex flex-col justify-between">
+          <div class="rounded-2xl bg-swim-50/70 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 p-3.5 sm:p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-swim-700 dark:text-blue-300">Schwimmen</span>
-              <span class="w-7 h-7 rounded-lg bg-swim-100 dark:bg-blue-900/60 text-swim-600 dark:text-blue-300 flex items-center justify-center">
+              <span class="w-7 h-7 rounded-lg bg-swim-100 dark:bg-blue-900/40 text-swim-600 dark:text-blue-300 flex items-center justify-center">
                 <i data-lucide="waves" class="w-4 h-4"></i>
               </span>
             </div>
@@ -298,10 +235,10 @@
             </div>
           </div>
 
-          <div class="rounded-2xl bg-bike-50/70 dark:bg-emerald-950/40 border border-bike-100 dark:border-emerald-900/50 p-3.5 sm:p-4 flex flex-col justify-between">
+          <div class="rounded-2xl bg-bike-50/70 dark:bg-emerald-950/20 border border-bike-100 dark:border-emerald-900/30 p-3.5 sm:p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-bike-700 dark:text-emerald-300">Radfahren</span>
-              <span class="w-7 h-7 rounded-lg bg-bike-100 dark:bg-emerald-900/60 text-bike-600 dark:text-emerald-300 flex items-center justify-center">
+              <span class="w-7 h-7 rounded-lg bg-bike-100 dark:bg-emerald-900/40 text-bike-600 dark:text-emerald-300 flex items-center justify-center">
                 <i data-lucide="bike" class="w-4 h-4"></i>
               </span>
             </div>
@@ -311,10 +248,10 @@
             </div>
           </div>
 
-          <div class="rounded-2xl bg-run-50/70 dark:bg-orange-950/40 border border-run-100 dark:border-orange-900/50 p-3.5 sm:p-4 flex flex-col justify-between">
+          <div class="rounded-2xl bg-run-50/70 dark:bg-orange-950/20 border border-run-100 dark:border-orange-900/30 p-3.5 sm:p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-run-700 dark:text-orange-300">Laufen</span>
-              <span class="w-7 h-7 rounded-lg bg-run-100 dark:bg-orange-900/60 text-run-600 dark:text-orange-300 flex items-center justify-center">
+              <span class="w-7 h-7 rounded-lg bg-run-100 dark:bg-orange-900/40 text-run-600 dark:text-orange-300 flex items-center justify-center">
                 <i data-lucide="footprints" class="w-4 h-4"></i>
               </span>
             </div>
@@ -324,10 +261,10 @@
             </div>
           </div>
 
-          <div class="rounded-2xl bg-strength-50/70 dark:bg-purple-950/40 border border-strength-100 dark:border-purple-900/50 p-3.5 sm:p-4 flex flex-col justify-between">
+          <div class="rounded-2xl bg-strength-50/70 dark:bg-purple-950/20 border border-strength-100 dark:border-purple-900/30 p-3.5 sm:p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-xs font-semibold text-strength-700 dark:text-purple-300">Krafttraining</span>
-              <span class="w-7 h-7 rounded-lg bg-strength-100 dark:bg-purple-900/60 text-strength-600 dark:text-purple-300 flex items-center justify-center">
+              <span class="w-7 h-7 rounded-lg bg-strength-100 dark:bg-purple-900/40 text-strength-600 dark:text-purple-300 flex items-center justify-center">
                 <i data-lucide="dumbbell" class="w-4 h-4"></i>
               </span>
             </div>
@@ -339,259 +276,47 @@
         </div>
       </section>
 
-      <!-- Tagesübersicht -->
+      <!-- Tagesübersicht (Montag bis Sonntag) -->
       <section aria-label="Tagesplan der Woche" class="space-y-4">
         <div class="flex items-center justify-between px-1">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Wochenplan &amp; Tagesnotizen (Mo – So)</h3>
-          <span class="text-xs text-slate-400 dark:text-slate-400">Tippe auf Einheiten zum Bearbeiten</span>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Wochenplan (Mo – So)</h3>
+          <span class="text-xs text-slate-400">Tippe auf Notizen zum Bearbeiten</span>
         </div>
-
-        <div id="days-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- Dynamisch -->
-        </div>
+        <div id="days-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
     </div>
 
-    <!-- REITER 2: JAHRESÜBERSICHT -->
-    <div id="tab-content-year" class="space-y-6 hidden">
-      <section class="ios-card p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-white/10 pb-4">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400">Jahresanalyse</span>
-            <h2 id="year-range-title" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Trainingsjahr (52 Kalenderwochen)</h2>
-            <p id="year-basis-text" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Basierend auf deinen eingetragenen Daten</p>
-          </div>
-          <span id="year-active-weeks-badge" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] text-xs font-bold text-slate-800 dark:text-slate-200 self-start sm:self-auto">
-            0 / 52 Wochen erfasst
-          </span>
-        </div>
-
-        <div id="year-empty-state" class="py-12 text-center space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#2C2C2E] text-slate-400 flex items-center justify-center mx-auto">
-            <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
-          </div>
-          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Noch keine Trainingseinheiten vorhanden</p>
-          <p class="text-xs text-slate-400 max-w-sm mx-auto">Sobald du Einheiten hinzufügst, wird hier dein exaktes 52-Wochen-Trainingsjahr analysiert.</p>
-        </div>
-
-        <div id="year-content" class="space-y-6 hidden">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/10 p-4">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Gesamttrainingszeit</span>
-              <p id="year-total-time" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0h 00m</p>
-              <span id="year-total-sessions" class="text-xs text-slate-400 mt-0.5 block">0 Einheiten gesamt</span>
-            </div>
-
-            <div class="rounded-2xl bg-swim-50/70 dark:bg-blue-950/40 border border-swim-100 dark:border-blue-900/50 p-4">
-              <span class="text-xs font-semibold text-swim-700 dark:text-blue-300">Schwimmen Gesamt</span>
-              <p id="year-swim-sum" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0 m</p>
-              <span id="year-swim-time" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block">0h 00m</span>
-            </div>
-
-            <div class="rounded-2xl bg-bike-50/70 dark:bg-emerald-950/40 border border-bike-100 dark:border-emerald-900/50 p-4">
-              <span class="text-xs font-semibold text-bike-700 dark:text-emerald-300">Radfahren Gesamt</span>
-              <p id="year-bike-sum" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0,0 km</p>
-              <span id="year-bike-time" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block">0h 00m</span>
-            </div>
-
-            <div class="rounded-2xl bg-run-50/70 dark:bg-orange-950/40 border border-run-100 dark:border-orange-900/50 p-4">
-              <span class="text-xs font-semibold text-run-700 dark:text-orange-300">Laufen Gesamt</span>
-              <p id="year-run-sum" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0,0 km</p>
-              <span id="year-run-time" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block">0h 00m</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/50 p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Trainingstage im Zeitraum</span>
-                <p id="year-active-days" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0 Tage</p>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Aktive Sporttage</span>
-              </div>
-              <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
-                <i data-lucide="calendar-check" class="w-5 h-5"></i>
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-900/50 p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">Trainingsfreie Tage im Zeitraum</span>
-                <p id="year-rest-days" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0 Tage</p>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Ruhetage</span>
-              </div>
-              <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-                <i data-lucide="coffee" class="w-5 h-5"></i>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3 pt-2">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Wöchentliche Durchschnittswerte (Im erfassten Zeitraum)</h3>
-              <span id="year-avg-weeks-count" class="text-xs text-slate-400">Basierend auf 0 Wochen</span>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div class="rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/10 p-3.5">
-                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">ø Zeit / Woche</span>
-                <p id="year-avg-time" class="text-lg font-bold text-slate-900 dark:text-white mt-1">0h 00m</p>
-              </div>
-              <div class="rounded-xl bg-swim-50/50 dark:bg-blue-950/30 border border-swim-100 dark:border-blue-900/40 p-3.5">
-                <span class="text-[11px] font-semibold text-swim-700 dark:text-blue-300">ø Schwimmen</span>
-                <p id="year-avg-swim" class="text-lg font-bold text-slate-900 dark:text-white mt-1">0 m</p>
-              </div>
-              <div class="rounded-xl bg-bike-50/50 dark:bg-emerald-950/30 border border-bike-100 dark:border-emerald-900/40 p-3.5">
-                <span class="text-[11px] font-semibold text-bike-700 dark:text-emerald-300">ø Radfahren</span>
-                <p id="year-avg-bike" class="text-lg font-bold text-slate-900 dark:text-white mt-1">0,0 km</p>
-              </div>
-              <div class="rounded-xl bg-run-50/50 dark:bg-orange-950/30 border border-run-100 dark:border-orange-900/40 p-3.5">
-                <span class="text-[11px] font-semibold text-run-700 dark:text-orange-300">ø Laufen</span>
-                <p id="year-avg-run" class="text-lg font-bold text-slate-900 dark:text-white mt-1">0,0 km</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+    <!-- REITER 2: Jahresübersicht -->
+    <div id="tab-content-yearly" class="hidden space-y-6">
+      <div id="yearly-stats-container" class="space-y-6"></div>
     </div>
 
-    <!-- REITER 3: PROGNOSE & HOCHRECHNUNG -->
-    <div id="tab-content-forecast" class="space-y-6 hidden">
-      <section class="ios-card p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-white/10 pb-4">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400">Jahresprognose</span>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Hochrechnung zum Jahresende (52 Wochen)</h2>
-            <p id="forecast-range-title" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Berechnung auf Basis deiner aktuellen Durchschnittswerte</p>
-          </div>
-          <span id="forecast-progress-badge" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 text-xs font-bold self-start sm:self-auto">
-            0% erfasst
-          </span>
-        </div>
-
-        <div id="forecast-empty-state" class="py-12 text-center space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#2C2C2E] text-slate-400 flex items-center justify-center mx-auto">
-            <i data-lucide="trending-up" class="w-6 h-6"></i>
-          </div>
-          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Noch nicht genug Daten für eine Prognose</p>
-          <p class="text-xs text-slate-400 max-w-sm mx-auto">Füge Trainingseinheiten hinzu, um zu sehen, wie sich dein Training bis zum Ende des 52-Wochen-Jahres hochrechnet.</p>
-        </div>
-
-        <div id="forecast-content" class="space-y-6 hidden">
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/10 space-y-2">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <span id="forecast-basis-text">Hochrechnung auf Basis des bisherigen Rhythmus</span>
-              <span id="forecast-remaining-label">Noch 52 Wochen verbleibend</span>
-            </div>
-            <div class="h-2 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-              <div id="forecast-progress-bar" class="h-full bg-indigo-600 dark:bg-indigo-400 transition-all duration-500" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/10 p-4">
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Prognose Gesamttraining</span>
-              <p id="forecast-total-time" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0h 00m</p>
-              <span id="forecast-total-sessions" class="text-xs text-slate-400 mt-0.5 block">~ 0 Einheiten im Jahr</span>
-            </div>
-
-            <div class="rounded-2xl bg-swim-50/70 dark:bg-blue-950/40 border border-swim-100 dark:border-blue-900/50 p-4">
-              <span class="text-xs font-semibold text-swim-700 dark:text-blue-300">Prognose Schwimmen</span>
-              <p id="forecast-swim-dist" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0 m</p>
-              <div class="flex items-center justify-between mt-0.5 text-xs">
-                <span id="forecast-swim-time" class="text-swim-700 dark:text-blue-300 font-medium">0h 00m</span>
-                <span class="text-slate-400 text-[11px]">Bisher: <span id="forecast-swim-current">0 m</span></span>
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-bike-50/70 dark:bg-emerald-950/40 border border-bike-100 dark:border-emerald-900/50 p-4">
-              <span class="text-xs font-semibold text-bike-700 dark:text-emerald-300">Prognose Radfahren</span>
-              <p id="forecast-bike-dist" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0,0 km</p>
-              <div class="flex items-center justify-between mt-0.5 text-xs">
-                <span id="forecast-bike-time" class="text-bike-700 dark:text-emerald-300 font-medium">0h 00m</span>
-                <span class="text-slate-400 text-[11px]">Bisher: <span id="forecast-bike-current">0 km</span></span>
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-run-50/70 dark:bg-orange-950/40 border border-run-100 dark:border-orange-900/50 p-4">
-              <span class="text-xs font-semibold text-run-700 dark:text-orange-300">Prognose Laufen</span>
-              <p id="forecast-run-dist" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0,0 km</p>
-              <div class="flex items-center justify-between mt-0.5 text-xs">
-                <span id="forecast-run-time" class="text-run-700 dark:text-orange-300 font-medium">0h 00m</span>
-                <span class="text-slate-400 text-[11px]">Bisher: <span id="forecast-run-current">0 km</span></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900/50 p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Prognostizierte Trainingstage</span>
-                <p id="forecast-active-days" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">~ 0 Tage</p>
-                <span id="forecast-active-days-sub" class="text-xs text-slate-500 dark:text-slate-400">von 364 Tagen (0%)</span>
-              </div>
-              <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
-                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-900/50 p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">Prognostizierte Ruhetage</span>
-                <p id="forecast-rest-days" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">~ 364 Tage</p>
-                <span id="forecast-rest-days-sub" class="text-xs text-slate-500 dark:text-slate-400">von 364 Tagen (100%)</span>
-              </div>
-              <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-                <i data-lucide="coffee" class="w-5 h-5"></i>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3 pt-2">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-3">
-              <div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Prognostizierte Durchschnittswochen</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">So sieht jede durchschnittliche Woche im Jahresverlauf aus</p>
-              </div>
-              <span class="text-xs font-semibold px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900">
-                Konstanter Schnitt
-              </span>
-            </div>
-
-            <div id="forecast-avg-weeks-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Dynamisch -->
-            </div>
-          </div>
-        </div>
-      </section>
+    <!-- REITER 3: Prognose -->
+    <div id="tab-content-forecast" class="hidden space-y-6">
+      <div id="forecast-stats-container" class="space-y-6"></div>
     </div>
 
   </main>
 
   <!-- Floating Action Button für iPhone -->
-  <button
-    id="fab-add-workout"
-    type="button"
-    class="sm:hidden fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl flex items-center justify-center active:scale-95 transition no-print"
-    aria-label="Neue Trainingseinheit hinzufügen"
-  >
+  <button id="fab-add-workout" type="button" class="sm:hidden fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl flex items-center justify-center active:scale-95 transition no-print" aria-label="Neue Trainingseinheit hinzufügen">
     <i data-lucide="plus" class="w-6 h-6"></i>
   </button>
 
   <!-- MODAL 1: Trainingseinheit Hinzufügen / Bearbeiten -->
-  <div id="modal-workout" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-md p-0 sm:p-4 no-print">
-    <div class="bg-white dark:bg-[#1C1C1E] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="sticky top-0 bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-xl px-5 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between z-10">
+  <div id="modal-workout" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-xs p-0 sm:p-4 no-print">
+    <div class="bg-white dark:bg-[#161B22] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white/95 dark:bg-[#161B22]/95 backdrop-blur-md px-5 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between z-10">
         <h3 id="modal-workout-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Einheit hinzufügen</h3>
-        <button id="btn-close-workout-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#2C2C2E] transition">
+        <button id="btn-close-workout-modal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#252C3D] transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <form id="form-workout" class="p-5 space-y-4">
         <input type="hidden" id="workout-id" />
-
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">Disziplin</label>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Disziplin</label>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="sport-selector">
             <button type="button" data-sport="swim" class="sport-btn py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition">
               <i data-lucide="waves" class="w-4 h-4"></i> Schwimmen
@@ -611,207 +336,164 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="workout-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Datum</label>
-            <input type="date" id="workout-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#2C2C2E] text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
+            <label for="workout-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Datum</label>
+            <input type="date" id="workout-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
           </div>
           <div>
-            <label for="workout-title" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Titel der Einheit</label>
-            <input type="text" id="workout-title" placeholder="z. B. Grundlagenlauf GA1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#2C2C2E] text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
+            <label for="workout-title" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Titel der Einheit</label>
+            <input type="text" id="workout-title" placeholder="z. B. Grundlagenlauf GA1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trainingszeit (Dauer)</label>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Trainingszeit (Dauer)</label>
           <div class="grid grid-cols-2 gap-3">
             <div class="relative">
-              <input type="number" id="workout-hours" min="0" max="24" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
+              <input type="number" id="workout-hours" min="0" max="24" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
               <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">Std</span>
             </div>
             <div class="relative">
-              <input type="number" id="workout-minutes" min="0" max="59" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
+              <input type="number" id="workout-minutes" min="0" max="59" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
               <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">Min</span>
             </div>
           </div>
         </div>
 
-        <div id="fields-swim" class="hidden space-y-3 p-3.5 rounded-2xl bg-swim-50/50 dark:bg-blue-950/30 border border-swim-100 dark:border-blue-900/50">
+        <div id="fields-swim" class="hidden space-y-3 p-3.5 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30">
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="swim-distance" class="block text-xs font-semibold text-swim-700 dark:text-blue-300 mb-1">Distanz (Meter)</label>
-              <input type="number" id="swim-distance" min="0" step="25" placeholder="2500" class="w-full px-3.5 py-2 rounded-xl border border-swim-200 dark:border-blue-900 bg-white dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white" />
+              <input type="number" id="swim-distance" min="0" step="25" placeholder="2500" class="w-full px-3.5 py-2 rounded-xl border border-swim-200 dark:border-blue-900 bg-white dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-swim-700 dark:text-blue-300 mb-1">Pace (automatisch)</label>
-              <div id="swim-pace-preview" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-[#2C2C2E] border border-swim-100 dark:border-blue-900 text-sm font-bold text-swim-700 dark:text-blue-300">
+              <div id="swim-pace-preview" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-[#1C212D] border border-swim-100 dark:border-blue-900 text-sm font-bold text-swim-700 dark:text-blue-300">
                 – /100m
               </div>
             </div>
           </div>
         </div>
 
-        <div id="fields-run" class="space-y-3 p-3.5 rounded-2xl bg-run-50/50 dark:bg-orange-950/30 border border-run-100 dark:border-orange-900/50">
+        <div id="fields-run" class="space-y-3 p-3.5 rounded-2xl bg-run-50/50 dark:bg-orange-950/20 border border-run-100 dark:border-orange-900/30">
           <div class="grid grid-cols-3 gap-2.5">
             <div>
               <label for="run-distance" class="block text-xs font-semibold text-run-700 dark:text-orange-300 mb-1">Distanz (km)</label>
-              <input type="number" id="run-distance" min="0" step="0.01" placeholder="12.5" class="w-full px-3 py-2 rounded-xl border border-run-200 dark:border-orange-900 bg-white dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white" />
+              <input type="number" id="run-distance" min="0" step="0.01" placeholder="12.5" class="w-full px-3 py-2 rounded-xl border border-run-200 dark:border-orange-900 bg-white dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
             </div>
             <div>
               <label for="run-pace" class="block text-xs font-semibold text-run-700 dark:text-orange-300 mb-1">Pace (min/km)</label>
-              <input type="text" id="run-pace" placeholder="4:55" class="w-full px-3 py-2 rounded-xl border border-run-200 dark:border-orange-900 bg-white dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white" />
+              <input type="text" id="run-pace" placeholder="4:55" class="w-full px-3 py-2 rounded-xl border border-run-200 dark:border-orange-900 bg-white dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
             </div>
             <div>
               <label for="run-hr" class="block text-xs font-semibold text-run-700 dark:text-orange-300 mb-1">ø HF (bpm)</label>
-              <input type="number" id="run-hr" min="40" max="230" placeholder="148" class="w-full px-3 py-2 rounded-xl border border-run-200 dark:border-orange-900 bg-white dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white" />
+              <input type="number" id="run-hr" min="40" max="230" placeholder="148" class="w-full px-3 py-2 rounded-xl border border-run-200 dark:border-orange-900 bg-white dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
             </div>
           </div>
         </div>
 
-        <div id="fields-bike" class="hidden space-y-3 p-3.5 rounded-2xl bg-bike-50/50 dark:bg-emerald-950/30 border border-bike-100 dark:border-emerald-900/50">
+        <div id="fields-bike" class="hidden space-y-3 p-3.5 rounded-2xl bg-bike-50/50 dark:bg-emerald-950/20 border border-bike-100 dark:border-emerald-900/30">
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="bike-distance" class="block text-xs font-semibold text-bike-700 dark:text-emerald-300 mb-1">Distanz (km)</label>
-              <input type="number" id="bike-distance" min="0" step="0.1" placeholder="65.0" class="w-full px-3.5 py-2 rounded-xl border border-bike-200 dark:border-emerald-900 bg-white dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white" />
+              <input type="number" id="bike-distance" min="0" step="0.1" placeholder="65.0" class="w-full px-3.5 py-2 rounded-xl border border-bike-200 dark:border-emerald-900 bg-white dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
             </div>
             <div>
               <label for="bike-hr" class="block text-xs font-semibold text-bike-700 dark:text-emerald-300 mb-1">ø Herzfrequenz (bpm)</label>
-              <input type="number" id="bike-hr" min="40" max="230" placeholder="138" class="w-full px-3.5 py-2 rounded-xl border border-bike-200 dark:border-emerald-900 bg-white dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white" />
+              <input type="number" id="bike-hr" min="40" max="230" placeholder="138" class="w-full px-3.5 py-2 rounded-xl border border-bike-200 dark:border-emerald-900 bg-white dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
             </div>
             <div>
               <label for="bike-elevation" class="block text-xs font-semibold text-bike-700 dark:text-emerald-300 mb-1">Höhenmeter (hm)</label>
-              <input type="number" id="bike-elevation" min="0" step="1" placeholder="620" class="w-full px-3.5 py-2 rounded-xl border border-bike-200 dark:border-emerald-900 bg-white dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white" />
+              <input type="number" id="bike-elevation" min="0" step="1" placeholder="620" class="w-full px-3.5 py-2 rounded-xl border border-bike-200 dark:border-emerald-900 bg-white dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
             </div>
             <div>
               <label for="bike-watts" class="block text-xs font-semibold text-bike-700 dark:text-emerald-300 mb-1">ø Watt (optional)</label>
-              <input type="number" id="bike-watts" min="0" max="1500" placeholder="215" class="w-full px-3.5 py-2 rounded-xl border border-bike-200 dark:border-emerald-900 bg-white dark:bg-[#2C2C2E] text-sm font-semibold text-slate-900 dark:text-white" />
+              <input type="number" id="bike-watts" min="0" max="1500" placeholder="215" class="w-full px-3.5 py-2 rounded-xl border border-bike-200 dark:border-emerald-900 bg-white dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none" />
             </div>
           </div>
         </div>
 
         <div>
-          <label for="workout-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Eigene Notizen</label>
-          <textarea id="workout-notes" rows="3" placeholder="Eigene Notiz hinzufügen..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#2C2C2E] text-sm text-slate-900 dark:text-white focus:outline-none"></textarea>
+          <label for="workout-notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Eigene Notizen</label>
+          <textarea id="workout-notes" rows="3" placeholder="Eigene Notiz hinzufügen..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm text-slate-900 dark:text-white focus:outline-none"></textarea>
         </div>
 
         <div class="flex items-center justify-between gap-3 pt-2">
-          <button type="button" id="btn-delete-workout" class="hidden px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-semibold transition">
-            Löschen
-          </button>
+          <button type="button" id="btn-delete-workout" class="hidden px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">Löschen</button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" id="btn-cancel-workout" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#2C2C2E] text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-semibold transition">
-              Abbrechen
-            </button>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition">
-              Speichern
-            </button>
+            <button type="button" id="btn-cancel-workout" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#252C3D] text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-semibold transition">Abbrechen</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition">Speichern</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: Import & Backup -->
-  <div id="modal-import" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-md p-0 sm:p-4 no-print">
-    <div class="bg-white dark:bg-[#1C1C1E] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="sticky top-0 bg-white/90 dark:bg-[#1C1C1E]/90 backdrop-blur-xl px-5 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between z-10">
-        <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Import &amp; Datensicherung</h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Garmin-Dateien (.TCX/.GPX/.CSV) &amp; JSON Backups</p>
+  <!-- MODAL 2: Import, Backup & CSV Wochen-Auswahl -->
+  <div id="modal-import" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-xs p-0 sm:p-4 no-print">
+    <div class="bg-white dark:bg-[#161B22] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white/95 dark:bg-[#161B22]/95 backdrop-blur-md px-5 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#252C3D] text-slate-800 dark:text-white flex items-center justify-center font-extrabold text-xs">
+            <i data-lucide="database" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Daten &amp; Import</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">CSV/TCX Import &amp; Backup</p>
+          </div>
         </div>
-        <button id="btn-close-import" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#2C2C2E] transition">
+        <button id="btn-close-import" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#252C3D] transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-5 space-y-5">
-        <div class="space-y-2.5">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Garmin-Aktivitäten importieren</label>
-          <label class="flex flex-col items-center justify-center gap-2 w-full py-5 px-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/20 hover:border-slate-900 dark:hover:border-white bg-slate-50/70 dark:bg-[#2C2C2E]/40 cursor-pointer text-center transition">
-            <div class="w-10 h-10 rounded-xl bg-white dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-2xs">
+      <div class="p-5 space-y-6">
+        <!-- 1. Datei-Import (.CSV / .TCX / .GPX) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Aktivitäten importieren</label>
+            <span class="text-[11px] text-slate-400">.CSV, .TCX, .GPX</span>
+          </div>
+          <label class="flex flex-col items-center justify-center gap-2 w-full py-5 px-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/20 hover:border-slate-900 dark:hover:border-white bg-slate-50/70 dark:bg-[#1C212D]/50 cursor-pointer text-center transition">
+            <div class="w-10 h-10 rounded-xl bg-white dark:bg-[#252C3D] border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-700 dark:text-white shadow-2xs">
               <i data-lucide="upload-cloud" class="w-5 h-5"></i>
             </div>
             <div>
-              <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">Datei(en) auswählen (.TCX, .GPX, .CSV)</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Wähle den Zeitraum (bei CSV) direkt im Anschluss aus</p>
+              <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">Aktivitätsdatei auswählen</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Wähle eine Exportdatei aus</p>
             </div>
-            <input type="file" id="input-garmin-file" accept=".tcx,.gpx,.csv" multiple class="hidden" />
+            <input type="file" id="input-activity-file" accept=".tcx,.gpx,.csv,application/gpx+xml,text/csv,text/xml" class="hidden" />
           </label>
         </div>
 
-        <div class="pt-4 border-t border-slate-100 dark:border-white/10 space-y-3">
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Gesamte App-Daten sichern / wiederherstellen</label>
+        <!-- Dynamischer Bereich für CSV-Wochenauswahl (erscheint nach CSV-Upload) -->
+        <div id="csv-weeks-selection-box" class="hidden space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-200 dark:border-white/10">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-900 dark:text-white">Zeitraum / Kalenderwochen wählen</span>
+            <button type="button" onclick="toggleSelectAllWeeks(true)" class="text-xs font-semibold text-blue-500 hover:underline">Alle an/abwählen</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Wähle aus, welche Kalenderwochen importiert werden sollen:</p>
+          <div id="csv-weeks-checkboxes-container" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+          <button type="button" id="btn-confirm-csv-import" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold transition">Ausgewählte Wochen importieren</button>
+        </div>
+
+        <!-- 2. Backup erstellen & einfügen -->
+        <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-white/10">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Komplette Datensicherung (Backup)</label>
           <div class="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onclick="exportFullBackup()"
-              class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#2C2C2E] hover:bg-slate-50 dark:hover:bg-[#3A3A3C] text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition"
-            >
-              <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
-              <span>Backup erstellen</span>
+            <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1C212D] hover:bg-slate-100 dark:hover:bg-[#252C3D] text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Backup erstellen
             </button>
-            <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#2C2C2E] hover:bg-slate-50 dark:hover:bg-[#3A3A3C] text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition cursor-pointer">
-              <i data-lucide="upload" class="w-4 h-4 text-slate-500"></i>
-              <span>Backup einspielen</span>
-              <input type="file" id="input-restore-backup" accept=".json" class="hidden" onchange="importFullBackup(event)" />
+            <label class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1C212D] hover:bg-slate-100 dark:hover:bg-[#252C3D] text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i> Backup einfügen
+              <input type="file" id="input-backup-file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
             </label>
           </div>
         </div>
 
         <div class="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
-          <span class="text-[11px] text-slate-400">Alle Trainingsdaten &amp; Notizen löschen</span>
-          <button
-            type="button"
-            onclick="resetAllData()"
-            class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 underline underline-offset-2"
-          >
-            App zurücksetzen
-          </button>
+          <span class="text-[11px] text-slate-400">Alle lokal gespeicherten Einheiten löschen</span>
+          <button type="button" id="btn-reset-all" class="text-xs font-semibold text-rose-600 hover:underline">App zurücksetzen</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: CSV-Wochenauswahl -->
-  <div id="modal-csv-weeks" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-md p-4 no-print">
-    <div class="bg-white dark:bg-[#1C1C1E] w-full sm:max-w-md rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-5">
-      <div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">CSV-Zeitraum auswählen</h3>
-        <p id="csv-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Wähle die Kalenderwochen aus, die importiert werden sollen.</p>
-      </div>
-
-      <div id="csv-weeks-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-        <!-- Dynamisch -->
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
-        <button type="button" onclick="hideModal('modal-csv-weeks')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#2C2C2E]">
-          Abbrechen
-        </button>
-        <button type="button" onclick="confirmCSVImport()" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:bg-slate-800">
-          Ausgewählte Wochen importieren
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 4: Überschreib-Sicherheitsabfrage -->
-  <div id="modal-override-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-md p-4 no-print">
-    <div class="bg-white dark:bg-[#1C1C1E] w-full sm:max-w-sm rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-4 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center mx-auto">
-        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-      </div>
-      <div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Vorhandene Daten überschreiben?</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-          Für die ausgewählten Wochen sind bereits Einheiten vorhanden. Möchtest du diese wirklich überschreiben?
-        </p>
-      </div>
-      <div class="flex items-center justify-center gap-2 pt-2">
-        <button type="button" onclick="hideModal('modal-override-confirm')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#2C2C2E]">
-          Abbrechen
-        </button>
-        <button type="button" onclick="executeCSVImport(true)" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm">
-          Ja, überschreiben
-        </button>
       </div>
     </div>
   </div>
@@ -823,24 +505,22 @@
   </div>
 
   <script>
-    /**
-     * TriLog – Triathlon Trainingsdokumentation & Jahresplanung
-     */
     const STORAGE_KEY = 'trilog_workouts_v3';
-    const THEME_KEY = 'trilog_theme_v3';
-    const DAY_NAMES = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+    const TODAY_REF = new Date();
 
+    let currentWeekStart = getMondayOfWeek(TODAY_REF);
     let workouts = [];
-    let currentWeekStart = getMondayOfWeek(new Date());
-    let activeTab = 'week';
-    let pendingCSVImportData = null;
+    let currentTab = 'weekly';
+    let pendingCsvWorkouts = [];
 
     const SPORT_META = {
-      swim: { label: 'Schwimmen', icon: 'waves', badgeBg: 'bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300', borderAccent: 'border-l-blue-500', barColor: 'bg-blue-500' },
-      bike: { label: 'Radfahren', icon: 'bike', badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300', borderAccent: 'border-l-emerald-500', barColor: 'bg-emerald-500' },
-      run: { label: 'Laufen', icon: 'footprints', badgeBg: 'bg-orange-100 text-orange-800 dark:bg-orange-950/80 dark:text-orange-300', borderAccent: 'border-l-orange-500', barColor: 'bg-orange-500' },
-      strength: { label: 'Krafttraining', icon: 'dumbbell', badgeBg: 'bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300', borderAccent: 'border-l-purple-500', barColor: 'bg-purple-500' }
+      swim: { label: 'Schwimmen', icon: 'waves', badgeBg: 'bg-swim-100 dark:bg-blue-950/40 text-swim-700 dark:text-blue-300', borderAccent: 'border-l-swim-500', barColor: 'bg-swim-500' },
+      bike: { label: 'Radfahren', icon: 'bike', badgeBg: 'bg-bike-100 dark:bg-emerald-950/40 text-bike-700 dark:text-emerald-300', borderAccent: 'border-l-bike-500', barColor: 'bg-bike-500' },
+      run: { label: 'Laufen', icon: 'footprints', badgeBg: 'bg-run-100 dark:bg-orange-950/40 text-run-700 dark:text-orange-300', borderAccent: 'border-l-run-500', barColor: 'bg-run-500' },
+      strength: { label: 'Krafttraining', icon: 'dumbbell', badgeBg: 'bg-strength-100 dark:bg-purple-950/40 text-strength-700 dark:text-purple-300', borderAccent: 'border-l-strength-500', barColor: 'bg-strength-500' }
     };
+
+    const DAY_NAMES = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
     function getMondayOfWeek(date) {
       const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -912,41 +592,12 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function applyTheme(mode) {
-      const html = document.documentElement;
-      const btnLight = document.getElementById('btn-mode-light');
-      const btnDark = document.getElementById('btn-mode-dark');
-
-      if (mode === 'dark') {
-        html.classList.add('dark');
-        html.classList.remove('light');
-        if (btnDark) btnDark.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition z-10 bg-[#3A3A3C] text-white shadow-xs';
-        if (btnLight) btnLight.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition z-10 text-slate-400 hover:text-white';
-      } else {
-        html.classList.remove('dark');
-        html.classList.add('light');
-        if (btnLight) btnLight.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition z-10 bg-white text-slate-900 shadow-xs';
-        if (btnDark) btnDark.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition z-10 text-slate-500 hover:text-slate-900';
-      }
-
-      try {
-        localStorage.setItem(THEME_KEY, mode);
-      } catch (e) {}
-    }
-
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         workouts = raw ? JSON.parse(raw) : [];
       } catch (e) {
         workouts = [];
-      }
-
-      try {
-        const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
-        applyTheme(savedTheme);
-      } catch (e) {
-        applyTheme('light');
       }
     }
 
@@ -956,32 +607,33 @@
       } catch (e) {}
     }
 
-    function switchTab(tab) {
-      activeTab = tab;
-      ['week', 'year', 'forecast'].forEach(t => {
-        const contentEl = document.getElementById(`tab-content-${t}`);
-        const btnEl = document.getElementById(`tab-btn-${t}`);
-        if (contentEl) contentEl.classList.toggle('hidden', t !== tab);
-        if (btnEl) {
-          if (t === tab) {
-            btnEl.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs';
+    function switchTab(tabId) {
+      currentTab = tabId;
+      ['weekly', 'yearly', 'forecast'].forEach(id => {
+        const content = document.getElementById(`tab-content-${id}`);
+        const btn = document.getElementById(`tab-btn-${id}`);
+        if (content) content.classList.toggle('hidden', id !== tabId);
+        if (btn) {
+          if (id === tabId) {
+            btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm flex items-center gap-2';
           } else {
-            btnEl.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#3A3A3C]';
+            btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-2';
           }
         }
       });
-
-      if (tab === 'year') renderYearOverview();
-      if (tab === 'forecast') renderForecastOverview();
-      if (window.lucide) lucide.createIcons();
+      renderApp();
     }
 
     function renderApp() {
-      renderWeekHeader();
-      renderDashboard();
-      renderDaysGrid();
-      if (activeTab === 'year') renderYearOverview();
-      if (activeTab === 'forecast') renderForecastOverview();
+      if (currentTab === 'weekly') {
+        renderWeekHeader();
+        renderDashboard();
+        renderDaysGrid();
+      } else if (currentTab === 'yearly') {
+        renderYearlyOverview();
+      } else if (currentTab === 'forecast') {
+        renderForecastOverview();
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -998,12 +650,13 @@
       document.getElementById('week-title').textContent = `KW ${week} / ${year}`;
       document.getElementById('week-range').textContent = `${formatShortDate(currentWeekStart)} – ${formatShortDate(sunday)} ${sunday.getFullYear()}`;
 
-      const isCurrentWeek = toISODate(currentWeekStart) === toISODate(getMondayOfWeek(new Date()));
-      document.getElementById('current-week-badge').classList.toggle('hidden', !isCurrentWeek);
+      const isCurrentWeek = toISODate(currentWeekStart) === toISODate(getMondayOfWeek(TODAY_REF));
+      const badge = document.getElementById('current-week-badge');
+      if (badge) badge.classList.toggle('hidden', !isCurrentWeek);
     }
 
     function renderDashboard() {
-      const weekWorkouts = getWorkoutsForCurrentWeek();
+      const weekWorkouts = getWorkoutsForCurrentWeek().filter(w => !w.isDayNote);
       let totalMins = 0;
       const stats = {
         swim: { mins: 0, dist: 0, count: 0 },
@@ -1050,8 +703,8 @@
           const pct = Math.round((stats[sport].mins / totalMins) * 100);
           if (pct > 0) {
             const seg = document.createElement('div');
-            seg.className = `${SPORT_META[sport].barColor} h-full transition-all`;
-            seg.style.width = `${pct}%`;
+            seg.className = `${SPORT_META[sport].barColor} h-full transition-all duration-300`;
+            seg.style.width = `${(stats[sport].mins / totalMins) * 100}%`;
             bar.appendChild(seg);
             parts.push(`${SPORT_META[sport].label.slice(0, 3)} ${pct}%`);
           }
@@ -1063,67 +716,56 @@
     function renderDaysGrid() {
       const container = document.getElementById('days-container');
       container.innerHTML = '';
-      const todayISO = toISODate(new Date());
+      const todayISO = toISODate(TODAY_REF);
 
       for (let i = 0; i < 7; i++) {
         const dayDate = addDays(currentWeekStart, i);
         const dayISO = toISODate(dayDate);
         const isToday = dayISO === todayISO;
-        const dayWorkouts = workouts.filter(w => w.date === dayISO);
-        const dayTotalMins = dayWorkouts.reduce((acc, w) => acc + (Number(w.durationMinutes) || 0), 0);
+        const dayWorkouts = workouts.filter(w => !w.isDayNote && w.date === dayISO);
         const dayNoteObj = workouts.find(w => w.isDayNote && w.date === dayISO);
-        const dayGeneralNote = dayNoteObj ? dayNoteObj.notes : '';
+        const dayTotalMins = dayWorkouts.reduce((acc, w) => acc + (Number(w.durationMinutes) || 0), 0);
 
         const dayCard = document.createElement('article');
-        dayCard.className = `ios-card p-4 sm:p-5 flex flex-col justify-between gap-4 ${isToday ? 'ring-2 ring-blue-500/80 dark:ring-blue-400' : ''}`;
+        dayCard.className = `ios-card p-4 flex flex-col justify-between gap-3 ${isToday ? 'ring-2 ring-slate-900 dark:ring-white' : ''}`;
+
+        const formattedDayDate = dayDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
 
         dayCard.innerHTML = `
           <div>
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
-              <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] text-slate-900 dark:text-white font-extrabold text-xs flex flex-col items-center justify-center leading-tight">
-                  <span>${dayDate.getDate()}</span>
-                  <span class="text-[9px] uppercase text-slate-400 dark:text-slate-400">${dayDate.toLocaleDateString('de-DE', { month: 'short' })}</span>
-                </div>
-                <div>
-                  <h4 class="text-base font-bold text-slate-900 dark:text-white">${DAY_NAMES[i]}</h4>
-                  ${isToday ? '<span class="inline-block mt-0.5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900">Heute</span>' : ''}
-                </div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${DAY_NAMES[i]}</h4>
+                <span class="text-xs font-medium text-slate-400">${formattedDayDate}</span>
+                ${isToday ? '<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900">Heute</span>' : ''}
               </div>
               <div class="flex items-center gap-2">
-                ${dayTotalMins > 0 ? `<span class="text-xs font-bold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-[#2C2C2E] px-3 py-1.5 rounded-xl">${formatDuration(dayTotalMins)}</span>` : ''}
-                <button
-                  type="button"
-                  onclick="openAddModalForDate('${dayISO}')"
-                  class="p-2 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-800 dark:text-slate-200 transition"
-                  title="Einheit hinzufügen"
-                >
+                ${dayTotalMins > 0 ? `<span class="text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#1C212D] px-2.5 py-1 rounded-lg">${formatDuration(dayTotalMins)}</span>` : ''}
+                <button type="button" onclick="openAddModalForDate('${dayISO}')" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1C212D] transition" title="Einheit hinzufügen">
                   <i data-lucide="plus" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
 
-            <div class="mt-3.5 space-y-3">
-              ${dayWorkouts.filter(w => !w.isDayNote).length === 0
-                ? `<div class="py-6 text-center rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#2C2C2E]/30">
-                     <p class="text-xs text-slate-400">Keine Einheit eingetragen</p>
+            <div class="mt-3 space-y-3">
+              ${dayWorkouts.length === 0
+                ? `<div class="py-4 text-center rounded-xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/40 dark:bg-[#1C212D]/40">
+                     <p class="text-xs text-slate-400">Keine Einheit</p>
                    </div>`
-                : dayWorkouts.filter(w => !w.isDayNote).map(w => renderWorkoutCardHTML(w)).join('')
+                : dayWorkouts.map(w => renderWorkoutCardHTML(w)).join('')
               }
             </div>
+          </div>
 
-            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-white/10">
-              <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Tages-Gesamtnotiz</label>
-              <div class="flex items-start gap-1.5 bg-slate-50 dark:bg-[#2C2C2E] rounded-xl border border-slate-200 dark:border-white/10 px-3 py-2">
-                <i data-lucide="notebook-pen" class="w-4 h-4 text-slate-400 mt-0.5 shrink-0"></i>
-                <textarea
-                  rows="2"
-                  onchange="updateDayGeneralNote('${dayISO}', this.value)"
-                  placeholder="Notiz zum gesamten Tag..."
-                  class="w-full text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 bg-transparent resize-none focus:outline-none"
-                >${escapeHTML(dayGeneralNote)}</textarea>
-              </div>
-            </div>
+          <!-- Gesamtnotiz für den Tag -->
+          <div class="pt-3 border-t border-slate-100 dark:border-white/10 space-y-1">
+            <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tagesnotiz</label>
+            <textarea
+              rows="1"
+              onchange="updateDayNote('${dayISO}', this.value)"
+              placeholder="Gesamtnotiz zum Tag (Schlaf, Gefühl...)..."
+              class="w-full text-xs text-slate-700 dark:text-slate-300 placeholder:text-slate-400 bg-slate-50 dark:bg-[#1C212D] border border-slate-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 resize-none focus:outline-none"
+            >${escapeHTML(dayNoteObj ? dayNoteObj.notes : '')}</textarea>
           </div>
         `;
         container.appendChild(dayCard);
@@ -1141,305 +783,67 @@
         if (w.distance) metrics.push({ label: 'Distanz', value: `${formatNumberDE(w.distance, 2)} km` });
         const paceVal = w.pace || calculateRunPace(w.distance, w.durationMinutes);
         if (paceVal) metrics.push({ label: 'Pace', value: `${paceVal} /km` });
-        if (w.heartRate) metrics.push({ label: 'ø HF', value: `${w.heartRate} bpm` });
+        if (w.heartRate) metrics.push({ label: 'ø Herzfrequenz', value: `${w.heartRate} bpm` });
       } else if (w.sport === 'bike') {
         if (w.distance) metrics.push({ label: 'Distanz', value: `${formatNumberDE(w.distance, 1)} km` });
-        if (w.heartRate) metrics.push({ label: 'ø HF', value: `${w.heartRate} bpm` });
+        if (w.heartRate) metrics.push({ label: 'ø Herzfrequenz', value: `${w.heartRate} bpm` });
         if (w.elevation !== undefined && w.elevation !== '') metrics.push({ label: 'Höhenmeter', value: `${Math.round(w.elevation)} hm` });
         if (w.watts) metrics.push({ label: 'ø Leistung', value: `${w.watts} W` });
       }
 
       return `
-        <div class="rounded-2xl bg-white dark:bg-[#2C2C2E] border border-slate-200 dark:border-white/10 border-l-4 ${meta.borderAccent} p-3.5 space-y-2.5 shadow-2xs">
+        <div class="rounded-xl bg-slate-50/80 dark:bg-[#1C212D]/80 border border-slate-200/80 dark:border-white/10 border-l-4 ${meta.borderAccent} p-3 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${meta.badgeBg}">
-                  <i data-lucide="${meta.icon}" class="w-3 h-3"></i>
-                  ${meta.label}
-                </span>
-                ${w.source === 'garmin' ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-[#3A3A3C] text-slate-600 dark:text-slate-300">Garmin</span>' : ''}
-              </div>
-              <h5 class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHTML(w.title)}</h5>
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${meta.badgeBg}">
+                <i data-lucide="${meta.icon}" class="w-3 h-3"></i> ${meta.label}
+              </span>
+              <h5 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHTML(w.title)}</h5>
             </div>
-            <button
-              type="button"
-              onclick="openEditModal('${w.id}')"
-              class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#3A3A3C] transition shrink-0"
-              title="Bearbeiten"
-            >
+            <button type="button" onclick="openEditModal('${w.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-white transition shrink-0" title="Bearbeiten">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             ${metrics.map(m => `
-              <div class="bg-slate-50 dark:bg-[#1C1C1E] rounded-xl px-2.5 py-1.5 border border-slate-100 dark:border-white/5">
-                <span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wide">${m.label}</span>
-                <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">${m.value}</span>
+              <div class="bg-white dark:bg-[#121620] rounded-lg px-2.5 py-1.5 border border-slate-100 dark:border-white/5">
+                <span class="block text-[10px] font-medium text-slate-400 uppercase">${m.label}</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">${m.value}</span>
               </div>
             `).join('')}
           </div>
-
           <div>
             <textarea
               rows="1"
               onchange="updateWorkoutNote('${w.id}', this.value)"
-              placeholder="Notiz zur Einheit..."
-              class="w-full text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 bg-slate-50 dark:bg-[#1C1C1E] rounded-xl px-2.5 py-1.5 border border-slate-200 dark:border-white/10 resize-none focus:outline-none"
+              placeholder="Einheitsnotiz..."
+              class="w-full text-xs text-slate-700 dark:text-slate-300 placeholder:text-slate-400 bg-white dark:bg-[#121620] border border-slate-200 dark:border-white/10 rounded-lg px-2.5 py-1.5 resize-none focus:outline-none"
             >${escapeHTML(w.notes || '')}</textarea>
           </div>
         </div>
       `;
     }
 
-    function updateDayGeneralNote(dateISO, noteText) {
-      let noteObj = workouts.find(w => w.isDayNote && w.date === dateISO);
-      if (noteObj) {
-        noteObj.notes = noteText;
-      } else {
-        workouts.push({
-          id: `note-${Date.now()}`,
-          date: dateISO,
-          isDayNote: true,
-          title: 'Tagesnotiz',
-          durationMinutes: 0,
-          sport: 'run',
-          notes: noteText
-        });
+    function updateWorkoutNote(id, val) {
+      const idx = workouts.findIndex(w => w.id === id);
+      if (idx !== -1) { workouts[idx].notes = val; saveData(); showToast('Notiz gespeichert'); }
+    }
+
+    function updateDayNote(dateISO, val) {
+      workouts = workouts.filter(w => !(w.isDayNote && w.date === dateISO));
+      if (val.trim()) {
+        workouts.push({ id: `note-${dateISO}`, date: dateISO, isDayNote: true, notes: val.trim() });
       }
       saveData();
       showToast('Tagesnotiz gespeichert');
     }
 
-    function updateWorkoutNote(id, newNote) {
-      const idx = workouts.findIndex(w => w.id === id);
-      if (idx !== -1) {
-        workouts[idx].notes = newNote;
-        saveData();
-        showToast('Notiz gespeichert');
-      }
-    }
-
-    function getTrainingYearStats() {
-      const validWorkouts = workouts.filter(w => !w.isDayNote && w.date);
-      if (validWorkouts.length === 0) return null;
-
-      validWorkouts.sort((a, b) => a.date.localeCompare(b.date));
-      const firstDate = new Date(validWorkouts[0].date + 'T00:00:00');
-      const yearStartMonday = getMondayOfWeek(firstDate);
-      const startKwInfo = getISOWeekNumber(yearStartMonday);
-
-      const yearEndSunday = addDays(yearStartMonday, (52 * 7) - 1);
-      const nextSameKwInfo = getISOWeekNumber(addDays(yearStartMonday, 52 * 7));
-
-      const startISO = toISODate(yearStartMonday);
-      const endISO = toISODate(yearEndSunday);
-      const todayISO = toISODate(new Date());
-
-      const yearWorkouts = workouts.filter(w => !w.isDayNote && w.date >= startISO && w.date <= endISO);
-      const currentOrMaxDate = todayISO < endISO ? todayISO : endISO;
-      const diffDays = Math.max(7, Math.floor((new Date(currentOrMaxDate) - yearStartMonday) / 86400000) + 1);
-      const trackedWeeksCount = Math.max(1, diffDays / 7);
-
-      let totalMins = 0;
-      const totals = {
-        swim: { mins: 0, dist: 0, count: 0 },
-        bike: { mins: 0, dist: 0, count: 0 },
-        run: { mins: 0, dist: 0, count: 0 },
-        strength: { mins: 0, count: 0 }
-      };
-
-      const activeDaysSet = new Set();
-      yearWorkouts.forEach(w => {
-        const mins = Number(w.durationMinutes) || 0;
-        totalMins += mins;
-        activeDaysSet.add(w.date);
-
-        if (totals[w.sport]) {
-          totals[w.sport].mins += mins;
-          totals[w.sport].count += 1;
-          if (w.distance) totals[w.sport].dist += Number(w.distance) || 0;
-        }
-      });
-
-      const totalDaysInRange = 364;
-      const activeDaysCount = activeDaysSet.size;
-      const restDaysCount = Math.max(0, totalDaysInRange - activeDaysCount);
-
-      const avgPerWeek = {
-        totalMins: totalMins / trackedWeeksCount,
-        sessions: yearWorkouts.length / trackedWeeksCount,
-        swimDist: totals.swim.dist / trackedWeeksCount,
-        swimMins: totals.swim.mins / trackedWeeksCount,
-        bikeDist: totals.bike.dist / trackedWeeksCount,
-        bikeMins: totals.bike.mins / trackedWeeksCount,
-        runDist: totals.run.dist / trackedWeeksCount,
-        runMins: totals.run.mins / trackedWeeksCount,
-        strengthMins: totals.strength.mins / trackedWeeksCount,
-        activeDays: activeDaysCount / trackedWeeksCount
-      };
-
-      return {
-        startKwInfo,
-        nextSameKwInfo,
-        trackedWeeksCount,
-        totalWorkoutsCount: yearWorkouts.length,
-        totalMins,
-        totals,
-        activeDaysCount,
-        restDaysCount,
-        avgPerWeek
-      };
-    }
-
-    function renderYearOverview() {
-      const stats = getTrainingYearStats();
-      const emptyEl = document.getElementById('year-empty-state');
-      const contentEl = document.getElementById('year-content');
-
-      if (!stats) {
-        emptyEl.classList.remove('hidden');
-        contentEl.classList.add('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      contentEl.classList.remove('hidden');
-
-      const { startKwInfo, nextSameKwInfo, trackedWeeksCount, totalWorkoutsCount, totalMins, totals, activeDaysCount, restDaysCount, avgPerWeek } = stats;
-
-      document.getElementById('year-range-title').textContent =
-        `Trainingsjahr: KW ${startKwInfo.week} / ${startKwInfo.year} bis KW ${nextSameKwInfo.week} / ${nextSameKwInfo.year}`;
-      document.getElementById('year-active-weeks-badge').textContent =
-        `${formatNumberDE(trackedWeeksCount, 1)} / 52 Wochen im Zyklus`;
-
-      document.getElementById('year-total-time').textContent = formatDuration(totalMins);
-      document.getElementById('year-total-sessions').textContent = `${totalWorkoutsCount} Einheiten gesamt`;
-
-      document.getElementById('year-swim-sum').textContent = `${Math.round(totals.swim.dist).toLocaleString('de-DE')} m`;
-      document.getElementById('year-swim-time').textContent = formatDuration(totals.swim.mins);
-
-      document.getElementById('year-bike-sum').textContent = `${formatNumberDE(totals.bike.dist, 1)} km`;
-      document.getElementById('year-bike-time').textContent = formatDuration(totals.bike.mins);
-
-      document.getElementById('year-run-sum').textContent = `${formatNumberDE(totals.run.dist, 1)} km`;
-      document.getElementById('year-run-time').textContent = formatDuration(totals.run.mins);
-
-      document.getElementById('year-active-days').textContent = `${activeDaysCount} Tage`;
-      document.getElementById('year-rest-days').textContent = `${restDaysCount} Tage`;
-
-      document.getElementById('year-avg-weeks-count').textContent = `Basierend auf ${formatNumberDE(trackedWeeksCount, 1)} Wochen`;
-      document.getElementById('year-avg-time').textContent = formatDuration(avgPerWeek.totalMins);
-      document.getElementById('year-avg-swim').textContent = `${Math.round(avgPerWeek.swimDist).toLocaleString('de-DE')} m`;
-      document.getElementById('year-avg-bike').textContent = `${formatNumberDE(avgPerWeek.bikeDist, 1)} km`;
-      document.getElementById('year-avg-run').textContent = `${formatNumberDE(avgPerWeek.runDist, 1)} km`;
-    }
-
-    function renderForecastOverview() {
-      const stats = getTrainingYearStats();
-      const emptyEl = document.getElementById('forecast-empty-state');
-      const contentEl = document.getElementById('forecast-content');
-
-      if (!stats) {
-        emptyEl.classList.remove('hidden');
-        contentEl.classList.add('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      contentEl.classList.remove('hidden');
-
-      const { startKwInfo, nextSameKwInfo, trackedWeeksCount, totals, avgPerWeek } = stats;
-      const TARGET_WEEKS = 52;
-      const progressPct = Math.min(100, Math.round((trackedWeeksCount / TARGET_WEEKS) * 100));
-      const remainingWeeks = Math.max(0, TARGET_WEEKS - trackedWeeksCount);
-
-      document.getElementById('forecast-range-title').textContent =
-        `Ziel: KW ${startKwInfo.week} / ${startKwInfo.year} bis KW ${nextSameKwInfo.week} / ${nextSameKwInfo.year}`;
-      document.getElementById('forecast-progress-badge').textContent = `${progressPct}% (${formatNumberDE(trackedWeeksCount, 1)} / 52 Wo.)`;
-      document.getElementById('forecast-remaining-label').textContent = remainingWeeks > 0 ? `Noch ${formatNumberDE(remainingWeeks, 1)} Wochen verbleibend` : 'Trainingsjahr abgeschlossen';
-      document.getElementById('forecast-progress-bar').style.width = `${progressPct}%`;
-
-      const projTotalMins = avgPerWeek.totalMins * TARGET_WEEKS;
-      const projTotalSessions = Math.round(avgPerWeek.sessions * TARGET_WEEKS);
-      document.getElementById('forecast-total-time').textContent = formatDuration(projTotalMins);
-      document.getElementById('forecast-total-sessions').textContent = `~ ${projTotalSessions} Einheiten im Jahr`;
-
-      const projSwimDist = Math.round(avgPerWeek.swimDist * TARGET_WEEKS);
-      const projSwimMins = avgPerWeek.swimMins * TARGET_WEEKS;
-      document.getElementById('forecast-swim-dist').textContent = `${projSwimDist.toLocaleString('de-DE')} m`;
-      document.getElementById('forecast-swim-time').textContent = formatDuration(projSwimMins);
-      document.getElementById('forecast-swim-current').textContent = `${Math.round(totals.swim.dist).toLocaleString('de-DE')} m`;
-
-      const projBikeDist = avgPerWeek.bikeDist * TARGET_WEEKS;
-      const projBikeMins = avgPerWeek.bikeMins * TARGET_WEEKS;
-      document.getElementById('forecast-bike-dist').textContent = `${formatNumberDE(projBikeDist, 1)} km`;
-      document.getElementById('forecast-bike-time').textContent = formatDuration(projBikeMins);
-      document.getElementById('forecast-bike-current').textContent = `${formatNumberDE(totals.bike.dist, 1)} km`;
-
-      const projRunDist = avgPerWeek.runDist * TARGET_WEEKS;
-      const projRunMins = avgPerWeek.runMins * TARGET_WEEKS;
-      document.getElementById('forecast-run-dist').textContent = `${formatNumberDE(projRunDist, 1)} km`;
-      document.getElementById('forecast-run-time').textContent = formatDuration(projRunMins);
-      document.getElementById('forecast-run-current').textContent = `${formatNumberDE(totals.run.dist, 1)} km`;
-
-      const projActiveDays = Math.min(364, Math.round(avgPerWeek.activeDays * TARGET_WEEKS));
-      const projRestDays = Math.max(0, 364 - projActiveDays);
-      const projActivePct = Math.round((projActiveDays / 364) * 100);
-
-      document.getElementById('forecast-active-days').textContent = `~ ${projActiveDays} Tage`;
-      document.getElementById('forecast-active-days-sub').textContent = `von 364 Tagen (${projActivePct}%)`;
-      document.getElementById('forecast-rest-days').textContent = `~ ${projRestDays} Tage`;
-      document.getElementById('forecast-rest-days-sub').textContent = `von 364 Tagen (${100 - projActivePct}%)`;
-
-      const avgWeeksContainer = document.getElementById('forecast-avg-weeks-container');
-      avgWeeksContainer.innerHTML = `
-        <div class="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#2C2C2E] space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Durchschnittliche Woche</span>
-            <span class="text-xs font-bold text-slate-900 dark:text-white">${formatDuration(avgPerWeek.totalMins)}</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 text-blue-800 dark:text-blue-300 font-semibold">
-              🌊 Schwimmen: ${Math.round(avgPerWeek.swimDist)} m
-            </div>
-            <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 font-semibold">
-              🚴 Rad: ${formatNumberDE(avgPerWeek.bikeDist, 1)} km
-            </div>
-            <div class="p-2.5 rounded-xl bg-orange-50 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-900 text-orange-800 dark:text-orange-300 font-semibold">
-              🏃 Laufen: ${formatNumberDE(avgPerWeek.runDist, 1)} km
-            </div>
-            <div class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-900 text-purple-800 dark:text-purple-300 font-semibold">
-              🏋️ Kraft: ${formatDuration(avgPerWeek.strengthMins)}
-            </div>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#2C2C2E] space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Trainingsrhythmus / Woche</span>
-            <span class="text-xs font-bold text-slate-900 dark:text-white">~ ${formatNumberDE(avgPerWeek.sessions, 1)} Einheiten</span>
-          </div>
-          <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
-            <p>• Aktive Tage: ca. ${formatNumberDE(avgPerWeek.activeDays, 1)} Tage pro Woche</p>
-            <p>• Gesamtes Trainingsjahr ausgelegt auf konstanten Schnitt von ${formatNumberDE(trackedWeeksCount, 1)} erfassten Wochen.</p>
-          </div>
-        </div>
-      `;
-    }
-
     function selectSportTab(sport) {
       document.getElementById('workout-sport').value = sport;
       document.querySelectorAll('.sport-btn').forEach(btn => {
-        const isSelected = btn.dataset.sport === sport;
-        btn.className = `sport-btn py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-          isSelected
-            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-2xs'
-            : 'bg-white dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-50'
-        }`;
+        const isSel = btn.dataset.sport === sport;
+        btn.className = `sport-btn py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${isSel ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-2xs' : 'bg-white dark:bg-[#1C212D] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-50'}`;
       });
-
       document.getElementById('fields-swim').classList.toggle('hidden', sport !== 'swim');
       document.getElementById('fields-run').classList.toggle('hidden', sport !== 'run');
       document.getElementById('fields-bike').classList.toggle('hidden', sport !== 'bike');
@@ -1452,11 +856,12 @@
       const totalMins = hours * 60 + mins;
 
       const swimDist = parseFloat(document.getElementById('swim-distance').value) || 0;
-      document.getElementById('swim-pace-preview').textContent = calculateSwimPace(swimDist, totalMins);
+      const preview = document.getElementById('swim-pace-preview');
+      if (preview) preview.textContent = calculateSwimPace(swimDist, totalMins);
 
       const runDist = parseFloat(document.getElementById('run-distance').value) || 0;
       const runPaceInput = document.getElementById('run-pace');
-      if (runDist > 0 && totalMins > 0) {
+      if (runDist > 0 && totalMins > 0 && runPaceInput) {
         runPaceInput.value = calculateRunPace(runDist, totalMins);
       }
     }
@@ -1465,7 +870,7 @@
       document.getElementById('modal-workout-title').textContent = 'Einheit hinzufügen';
       document.getElementById('form-workout').reset();
       document.getElementById('workout-id').value = '';
-      document.getElementById('workout-date').value = isoDate || toISODate(new Date());
+      document.getElementById('workout-date').value = isoDate || toISODate(TODAY_REF);
       document.getElementById('workout-hours').value = '1';
       document.getElementById('workout-minutes').value = '0';
       document.getElementById('btn-delete-workout').classList.add('hidden');
@@ -1476,7 +881,6 @@
     function openEditModal(id) {
       const w = workouts.find(item => item.id === id);
       if (!w) return;
-
       document.getElementById('modal-workout-title').textContent = 'Einheit bearbeiten';
       document.getElementById('workout-id').value = w.id;
       document.getElementById('workout-date').value = w.date;
@@ -1487,11 +891,11 @@
       document.getElementById('workout-minutes').value = totalMins % 60;
       document.getElementById('workout-notes').value = w.notes || '';
 
-      document.getElementById('swim-distance').value = w.sport === 'swim' ? w.distance || '' : '';
-      document.getElementById('run-distance').value = w.sport === 'run' ? w.distance || '' : '';
+      document.getElementById('swim-distance').value = w.sport === 'swim' ? (w.distance || '') : '';
+      document.getElementById('run-distance').value = w.sport === 'run' ? (w.distance || '') : '';
       document.getElementById('run-pace').value = w.sport === 'run' ? (w.pace || '') : '';
       document.getElementById('run-hr').value = w.sport === 'run' ? (w.heartRate || '') : '';
-      document.getElementById('bike-distance').value = w.sport === 'bike' ? w.distance || '' : '';
+      document.getElementById('bike-distance').value = w.sport === 'bike' ? (w.distance || '') : '';
       document.getElementById('bike-hr').value = w.sport === 'bike' ? (w.heartRate || '') : '';
       document.getElementById('bike-elevation').value = w.sport === 'bike' ? (w.elevation ?? '') : '';
       document.getElementById('bike-watts').value = w.sport === 'bike' ? (w.watts || '') : '';
@@ -1512,20 +916,9 @@
       const durationMinutes = hours * 60 + minutes;
       const notes = document.getElementById('workout-notes').value.trim();
 
-      if (durationMinutes <= 0) {
-        showToast('Bitte eine gültige Trainingszeit eingeben');
-        return;
-      }
+      if (durationMinutes <= 0) { showToast('Bitte gültige Zeit eingeben'); return; }
 
-      const payload = {
-        id: id || `w-${Date.now()}`,
-        date,
-        sport,
-        title,
-        durationMinutes,
-        notes,
-        source: id ? (workouts.find(x => x.id === id)?.source || 'manual') : 'manual'
-      };
+      const payload = { id: id || `w-${Date.now()}`, date, sport, title, durationMinutes, notes };
 
       if (sport === 'swim') {
         payload.distance = parseFloat(document.getElementById('swim-distance').value) || 0;
@@ -1541,7 +934,7 @@
         const elev = parseInt(document.getElementById('bike-elevation').value, 10);
         if (!isNaN(elev)) payload.elevation = elev;
         const watts = parseInt(document.getElementById('bike-watts').value, 10);
-        if (!isNaN(watts) && watts > 0) payload.watts = watts;
+        if (!isNaN(watts)) payload.watts = watts;
       }
 
       if (id) {
@@ -1553,7 +946,6 @@
         currentWeekStart = getMondayOfWeek(new Date(date + 'T00:00:00'));
         showToast('Einheit hinzugefügt');
       }
-
       saveData();
       hideModal('modal-workout');
       renderApp();
@@ -1569,230 +961,352 @@
       showToast('Einheit gelöscht');
     }
 
-    async function handleGarminFileUpload(e) {
-      const files = Array.from(e.target.files || []);
-      if (files.length === 0) return;
+    // Jahresdaten ab erster Einheit / KW
+    function getYearTrainingData() {
+      const normalWorkouts = workouts.filter(w => !w.isDayNote);
+      if (normalWorkouts.length === 0) return null;
 
-      let parsedWorkouts = [];
-      for (const file of files) {
-        const text = await file.text();
-        const lower = file.name.toLowerCase();
-        if (lower.endsWith('.tcx')) parsedWorkouts = parsedWorkouts.concat(parseTCXContent(text, file.name));
-        else if (lower.endsWith('.gpx')) parsedWorkouts = parsedWorkouts.concat(parseGPXContent(text, file.name));
-        else if (lower.endsWith('.csv')) parsedWorkouts = parsedWorkouts.concat(parseGarminCSVContent(text));
-      }
-      e.target.value = '';
+      const dates = normalWorkouts.map(w => new Date(w.date).getTime()).sort((a, b) => a - b);
+      const firstDate = new Date(dates[0]);
+      const startMonday = getMondayOfWeek(firstDate);
+      const endYearDate = addDays(startMonday, 364);
 
-      if (parsedWorkouts.length === 0) {
-        showToast('Keine gültigen Einheiten gefunden');
+      const yearWorkouts = normalWorkouts.filter(w => {
+        const d = new Date(w.date);
+        return d >= startMonday && d <= endYearDate;
+      });
+
+      const today = new Date();
+      const effectiveEnd = today < endYearDate ? today : endYearDate;
+      const diffDays = Math.max(7, Math.ceil((effectiveEnd - startMonday) / (1000 * 60 * 60 * 24)) + 1);
+      const activeWeeks = diffDays / 7;
+
+      let totalMins = 0, swimDist = 0, bikeDist = 0, runDist = 0, strengthMins = 0, totalSessions = yearWorkouts.length;
+
+      yearWorkouts.forEach(w => {
+        const m = Number(w.durationMinutes) || 0;
+        totalMins += m;
+        if (w.sport === 'swim') swimDist += Number(w.distance) || 0;
+        if (w.sport === 'bike') bikeDist += Number(w.distance) || 0;
+        if (w.sport === 'run') runDist += Number(w.distance) || 0;
+        if (w.sport === 'strength') strengthMins += m;
+      });
+
+      const activeDaysSet = new Set(yearWorkouts.map(w => w.date));
+      const activeDaysCount = activeDaysSet.size;
+      const totalDaysInRange = Math.ceil((effectiveEnd - startMonday) / (1000 * 60 * 60 * 24)) + 1;
+      const restDaysCount = Math.max(0, totalDaysInRange - activeDaysCount);
+
+      return { startMonday, endYearDate, activeWeeks, totalMins, swimDist, bikeDist, runDist, strengthMins, totalSessions, activeDaysCount, restDaysCount };
+    }
+
+    function renderYearlyOverview() {
+      const container = document.getElementById('yearly-stats-container');
+      const data = getYearTrainingData();
+      if (!data) {
+        container.innerHTML = `<div class="ios-card p-12 text-center text-slate-400 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#1C212D] text-slate-400 mx-auto flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-6 h-6"></i></div>
+          <p class="text-sm font-semibold">Noch keine Trainingseinheiten im Trainingsjahr vorhanden.</p>
+        </div>`;
         return;
       }
 
-      const weeksMap = new Map();
-      parsedWorkouts.forEach(w => {
-        const d = new Date(w.date + 'T00:00:00');
-        const wk = getISOWeekNumber(d);
-        const key = `${wk.year}-W${wk.week}`;
-        if (!weeksMap.has(key)) {
-          const monday = getMondayOfWeek(d);
-          const sunday = addDays(monday, 6);
-          weeksMap.set(key, {
-            key,
-            year: wk.year,
-            week: wk.week,
-            label: `KW ${wk.week} / ${wk.year} (${formatShortDate(monday)} – ${formatShortDate(sunday)})`,
-            workouts: []
-          });
-        }
-        weeksMap.get(key).workouts.push(w);
-      });
+      const wAvgMins = data.totalMins / data.activeWeeks;
+      const wAvgSwimM = data.swimDist / data.activeWeeks;
+      const wAvgBikeKm = data.bikeDist / data.activeWeeks;
+      const wAvgRunKm = data.runDist / data.activeWeeks;
+      const wAvgStrengthMins = data.strengthMins / data.activeWeeks;
 
-      pendingCSVImportData = { weeks: Array.from(weeksMap.values()), allParsed: parsedWorkouts };
-      hideModal('modal-import');
-      renderCSVWeeksModal();
-    }
-
-    function renderCSVWeeksModal() {
-      const container = document.getElementById('csv-weeks-list');
-      container.innerHTML = '';
-
-      pendingCSVImportData.weeks.forEach((wInfo) => {
-        const item = document.createElement('label');
-        item.className = 'flex items-center gap-3 p-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#2C2C2E] cursor-pointer hover:bg-slate-100 dark:hover:bg-[#3A3A3C] transition';
-        item.innerHTML = `
-          <input type="checkbox" checked value="${wInfo.key}" class="csv-week-chk w-4 h-4 rounded text-slate-900 focus:ring-slate-900" />
-          <div class="flex-1">
-            <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${wInfo.label}</span>
-            <span class="block text-[11px] text-slate-500 dark:text-slate-400">${wInfo.workouts.length} Aktivitäten enthalten</span>
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="ios-card p-6 sm:p-8 bg-gradient-to-r from-blue-600 via-indigo-600 to-slate-900 text-white shadow-xl rounded-3xl space-y-3 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-white">Jahresübersicht (52 Wochen)</span>
+              <span class="text-xs font-medium text-slate-200">Aktiv</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black tracking-tight">Trainingsjahr im Überblick</h3>
+            <p class="text-xs sm:text-sm text-slate-200 font-medium">Zeitraum: ${formatShortDate(data.startMonday)} – ${formatShortDate(data.endYearDate)} ${data.endYearDate.getFullYear()}</p>
           </div>
-        `;
-        container.appendChild(item);
-      });
 
-      showModal('modal-csv-weeks');
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="ios-card p-6 space-y-4 rounded-3xl border border-slate-200/80 dark:border-white/10">
+              <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+                <div class="w-9 h-9 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
+                  <i data-lucide="activity" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Wöchentliche Durchschnittswerte</h4>
+                  <p class="text-[11px] text-slate-400">Bezogen auf den erfassten Zeitraum</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Trainingszeit / Wo.</span>
+                  <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2">${formatDuration(wAvgMins)}</p>
+                </div>
+                <div class="ios-card p-4 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 flex flex-col justify-between">
+                  <span class="text-[11px] font-bold text-swim-700 dark:text-blue-300 uppercase tracking-wide">Schwimmen / Wo.</span>
+                  <p class="text-base sm:text-lg font-black text-swim-700 dark:text-blue-300 mt-2">${Math.round(wAvgSwimM).toLocaleString('de-DE')} m</p>
+                </div>
+                <div class="ios-card p-4 rounded-2xl bg-bike-50/50 dark:bg-emerald-950/20 border border-bike-100 dark:border-emerald-900/30 flex flex-col justify-between">
+                  <span class="text-[11px] font-bold text-bike-700 dark:text-emerald-300 uppercase tracking-wide">Radfahren / Wo.</span>
+                  <p class="text-base sm:text-lg font-black text-bike-700 dark:text-emerald-300 mt-2">${formatNumberDE(wAvgBikeKm, 1)} km</p>
+                </div>
+                <div class="ios-card p-4 rounded-2xl bg-run-50/50 dark:bg-orange-950/20 border border-run-100 dark:border-orange-900/30 flex flex-col justify-between">
+                  <span class="text-[11px] font-bold text-run-700 dark:text-orange-300 uppercase tracking-wide">Laufen / Wo.</span>
+                  <p class="text-base sm:text-lg font-black text-run-700 dark:text-orange-300 mt-2">${formatNumberDE(wAvgRunKm, 1)} km</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="ios-card p-6 space-y-4 rounded-3xl border border-slate-200/80 dark:border-white/10">
+              <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+                <div class="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
+                  <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Trainings- &amp; Ruhetage</h4>
+                  <p class="text-[11px] text-slate-400">Verhältnis im Jahresverlauf</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Aktive Tage</span>
+                  <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2">${data.activeDaysCount} Tage</p>
+                </div>
+                <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Ruhetage</span>
+                  <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2">${data.restDaysCount} Tage</p>
+                </div>
+                <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between sm:col-span-2">
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Gesamteinheiten</span>
+                  <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2">${data.totalSessions} Einheiten</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Gesamtumfänge im Zeitraum</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Gesamtzeit</span>
+                <p class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-2">${formatDuration(data.totalMins)}</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-swim-700 dark:text-blue-300 uppercase tracking-wide">Schwimmen</span>
+                <p class="text-lg sm:text-xl font-black text-swim-700 dark:text-blue-300 mt-2">${Math.round(data.swimDist).toLocaleString('de-DE')} m</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-bike-50/50 dark:bg-emerald-950/20 border border-bike-100 dark:border-emerald-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-bike-700 dark:text-emerald-300 uppercase tracking-wide">Radfahren</span>
+                <p class="text-lg sm:text-xl font-black text-bike-700 dark:text-emerald-300 mt-2">${formatNumberDE(data.bikeDist, 1)} km</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-run-50/50 dark:bg-orange-950/20 border border-run-100 dark:border-orange-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-run-700 dark:text-orange-300 uppercase tracking-wide">Laufen</span>
+                <p class="text-lg sm:text-xl font-black text-run-700 dark:text-orange-300 mt-2">${formatNumberDE(data.runDist, 1)} km</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    function confirmCSVImport() {
-      const checkboxes = document.querySelectorAll('.csv-week-chk:checked');
-      const selectedKeys = new Set(Array.from(checkboxes).map(c => c.value));
-
-      const workoutsToImport = [];
-      pendingCSVImportData.weeks.forEach(w => {
-        if (selectedKeys.has(w.key)) {
-          workoutsToImport.push(...w.workouts);
-        }
-      });
-
-      if (workoutsToImport.length === 0) {
-        showToast('Keine Kalenderwoche ausgewählt');
+    function renderForecastOverview() {
+      const container = document.getElementById('forecast-stats-container');
+      const data = getYearTrainingData();
+      if (!data) {
+        container.innerHTML = `<div class="ios-card p-12 text-center text-slate-400 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#1C212D] text-slate-400 mx-auto flex items-center justify-center"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
+          <p class="text-sm font-semibold">Noch keine Trainingseinheiten für eine Prognose vorhanden.</p>
+        </div>`;
         return;
       }
 
-      const weeksToCheck = new Set(workoutsToImport.map(w => {
-        const wk = getISOWeekNumber(new Date(w.date + 'T00:00:00'));
-        return `${wk.year}-W${wk.week}`;
-      }));
+      const wAvgMins = data.totalMins / data.activeWeeks;
+      const wAvgSwimM = data.swimDist / data.activeWeeks;
+      const wAvgBikeKm = data.bikeDist / data.activeWeeks;
+      const wAvgRunKm = data.runDist / data.activeWeeks;
+      const wAvgStrengthMins = data.strengthMins / data.activeWeeks;
 
-      let hasExistingData = false;
-      workouts.forEach(existing => {
-        if (!existing.isDayNote) {
-          const wk = getISOWeekNumber(new Date(existing.date + 'T00:00:00'));
-          if (weeksToCheck.has(`${wk.year}-W${wk.week}`)) hasExistingData = true;
-        }
-      });
+      const projTotalMins = wAvgMins * 52;
+      const projSwimM = wAvgSwimM * 52;
+      const projBikeKm = wAvgBikeKm * 52;
+      const projRunKm = wAvgRunKm * 52;
+      const projStrengthMins = wAvgStrengthMins * 52;
 
-      pendingCSVImportData.finalWorkouts = workoutsToImport;
-      hideModal('modal-csv-weeks');
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="ios-card p-6 sm:p-8 bg-gradient-to-r from-violet-600 via-indigo-600 to-slate-900 text-white shadow-xl rounded-3xl space-y-3 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-white">Prognose &amp; Projektion</span>
+              <span class="text-xs font-medium text-slate-200">Trend 52 Wochen</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black tracking-tight">Prognostizierte Durchschnittswochen</h3>
+            <p class="text-xs sm:text-sm text-slate-200 font-medium">Hochrechnung für das gesamte Trainingsjahr basierend auf deiner bisherigen Leistung.</p>
+          </div>
 
-      if (hasExistingData) {
-        showModal('modal-override-confirm');
-      } else {
-        executeCSVImport(false);
+          <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+              <div class="w-9 h-9 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Prognostizierte Durchschnittswoche</h4>
+                <p class="text-[11px] text-slate-400">Durchschnitt pro Woche bei gleichbleibendem Training</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Zeit / Woche</span>
+                <p class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-2">${formatDuration(wAvgMins)}</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-swim-700 dark:text-blue-300 uppercase tracking-wide">Schwimmen / Woche</span>
+                <p class="text-lg sm:text-xl font-black text-swim-700 dark:text-blue-300 mt-2">${Math.round(wAvgSwimM).toLocaleString('de-DE')} m</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-bike-50/50 dark:bg-emerald-950/20 border border-bike-100 dark:border-emerald-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-bike-700 dark:text-emerald-300 uppercase tracking-wide">Rad / Woche</span>
+                <p class="text-lg sm:text-xl font-black text-bike-700 dark:text-emerald-300 mt-2">${formatNumberDE(wAvgBikeKm, 1)} km</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-run-50/50 dark:bg-orange-950/20 border border-run-100 dark:border-orange-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-run-700 dark:text-orange-300 uppercase tracking-wide">Lauf / Woche</span>
+                <p class="text-lg sm:text-xl font-black text-run-700 dark:text-orange-300 mt-2">${formatNumberDE(wAvgRunKm, 1)} km</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+              <div class="w-9 h-9 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Hochrechnung zum Jahresende (52 Wochen)</h4>
+                <p class="text-[11px] text-slate-400">Erwartete Gesamtwerte nach 1 vollständigen Trainingsjahr</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Gesamtzeit</span>
+                <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2">${formatDuration(projTotalMins)}</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-swim-700 dark:text-blue-300 uppercase tracking-wide">Schwimmen Gesamt</span>
+                <p class="text-base sm:text-lg font-black text-swim-700 dark:text-blue-300 mt-2">${Math.round(projSwimM).toLocaleString('de-DE')} m</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-bike-50/50 dark:bg-emerald-950/20 border border-bike-100 dark:border-emerald-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-bike-700 dark:text-emerald-300 uppercase tracking-wide">Radfahren Gesamt</span>
+                <p class="text-base sm:text-lg font-black text-bike-700 dark:text-emerald-300 mt-2">${formatNumberDE(projBikeKm, 1)} km</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-run-50/50 dark:bg-orange-950/20 border border-run-100 dark:border-orange-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-run-700 dark:text-orange-300 uppercase tracking-wide">Laufen Gesamt</span>
+                <p class="text-base sm:text-lg font-black text-run-700 dark:text-orange-300 mt-2">${formatNumberDE(projRunKm, 1)} km</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-strength-50/50 dark:bg-purple-950/20 border border-strength-100 dark:border-purple-900/30 flex flex-col justify-between sm:col-span-2">
+                <span class="text-[11px] font-bold text-strength-700 dark:text-purple-300 uppercase tracking-wide">Krafttraining Gesamt</span>
+                <p class="text-base sm:text-lg font-black text-strength-700 dark:text-purple-300 mt-2">${formatDuration(projStrengthMins)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderForecastOverview() {
+      const container = document.getElementById('forecast-stats-container');
+      const data = getYearTrainingData();
+      if (!data) {
+        container.innerHTML = `<div class="ios-card p-12 text-center text-slate-400 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#1C212D] text-slate-400 mx-auto flex items-center justify-center"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
+          <p class="text-sm font-semibold">Noch keine Trainingseinheiten für eine Prognose vorhanden.</p>
+        </div>`;
+        return;
       }
+
+      const wAvgMins = data.totalMins / data.activeWeeks;
+      const wAvgSwimM = data.swimDist / data.activeWeeks;
+      const wAvgBikeKm = data.bikeDist / data.activeWeeks;
+      const wAvgRunKm = data.runDist / data.activeWeeks;
+      const wAvgStrengthMins = data.strengthMins / data.activeWeeks;
+
+      const projTotalMins = wAvgMins * 52;
+      const projSwimM = wAvgSwimM * 52;
+      const projBikeKm = wAvgBikeKm * 52;
+      const projRunKm = wAvgRunKm * 52;
+      const projStrengthMins = wAvgStrengthMins * 52;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="ios-card p-6 sm:p-8 bg-gradient-to-r from-violet-600 via-indigo-600 to-slate-900 text-white shadow-xl rounded-3xl space-y-3 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-white">Prognose &amp; Projektion</span>
+              <span class="text-xs font-medium text-slate-200">Trend 52 Wochen</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black tracking-tight">Prognostizierte Durchschnittswochen</h3>
+            <p class="text-xs sm:text-sm text-slate-200 font-medium">Hochrechnung für das gesamte Trainingsjahr basierend auf deiner bisherigen Leistung.</p>
+          </div>
+
+          <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+              <div class="w-9 h-9 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Prognostizierte Durchschnittswoche</h4>
+                <p class="text-[11px] text-slate-400">Durchschnitt pro Woche bei gleichbleibendem Training</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Zeit / Woche</span>
+                <p class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-2">${formatDuration(wAvgMins)}</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-swim-700 dark:text-blue-300 uppercase tracking-wide">Schwimmen / Woche</span>
+                <p class="text-lg sm:text-xl font-black text-swim-700 dark:text-blue-300 mt-2">${Math.round(wAvgSwimM).toLocaleString('de-DE')} m</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-bike-50/50 dark:bg-emerald-950/20 border border-bike-100 dark:border-emerald-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-bike-700 dark:text-emerald-300 uppercase tracking-wide">Rad / Woche</span>
+                <p class="text-lg sm:text-xl font-black text-bike-700 dark:text-emerald-300 mt-2">${formatNumberDE(wAvgBikeKm, 1)} km</p>
+              </div>
+              <div class="ios-card p-4 rounded-2xl bg-run-50/50 dark:bg-orange-950/20 border border-run-100 dark:border-orange-900/30 flex flex-col justify-between">
+                <span class="text-[11px] font-bold text-run-700 dark:text-orange-300 uppercase tracking-wide">Lauf / Woche</span>
+                <p class="text-lg sm:text-xl font-black text-run-700 dark:text-orange-300 mt-2">${formatNumberDE(wAvgRunKm, 1)} km</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+              <div class="w-9 h-9 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Hochrechnung zum Jahresende (52 Wochen)</h4>
+                <p class="text-[11px] text-slate-400">Erwartete Gesamtwerte nach 1 vollständigen Trainingsjahr</p>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Gesamte Trainingszeit (prognostiziert)</span><span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatDuration(projTotalMins)}</span></div>
+              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Schwimmen Gesamt</span><span class="text-sm font-extrabold text-swim-600 dark:text-blue-400">${Math.round(projSwimM).toLocaleString('de-DE')} m</span></div>
+              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Radfahren Gesamt</span><span class="text-sm font-extrabold text-bike-600 dark:text-emerald-400">${formatNumberDE(projBikeKm, 1)} km</span></div>
+              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Laufen Gesamt</span><span class="text-sm font-extrabold text-run-600 dark:text-orange-400">${formatNumberDE(projRunKm, 1)} km</span></div>
+              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Krafttraining Gesamt</span><span class="text-sm font-extrabold text-strength-600 dark:text-purple-400">${formatDuration(projStrengthMins)}</span></div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    function executeCSVImport(override) {
-      hideModal('modal-override-confirm');
-      const workoutsToImport = pendingCSVImportData.finalWorkouts;
-
-      const weeksToRemove = new Set(workoutsToImport.map(w => {
-        const wk = getISOWeekNumber(new Date(w.date + 'T00:00:00'));
-        return `${wk.year}-W${wk.week}`;
-      }));
-
-      if (override) {
-        workouts = workouts.filter(existing => {
-          if (existing.isDayNote) return true;
-          const wk = getISOWeekNumber(new Date(existing.date + 'T00:00:00'));
-          return !weeksToRemove.has(`${wk.year}-W${wk.week}`);
-        });
-      }
-
-      workoutsToImport.forEach(w => workouts.push(w));
-      saveData();
-      renderApp();
-      showToast(`${workoutsToImport.length} Einheiten erfolgreich importiert`);
-    }
-
-    function parseTCXContent(xmlText, fileName) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlText, 'application/xml');
-      const activities = Array.from(doc.getElementsByTagName('Activity'));
-      if (activities.length === 0) return [];
-
-      const parsed = [];
-      activities.forEach((act, idx) => {
-        const sportAttr = act.getAttribute('Sport') || '';
-        const sport = mapGarminSportType(sportAttr);
-        const idTag = act.getElementsByTagName('Id')[0]?.textContent || '';
-        const startDate = idTag ? new Date(idTag) : new Date();
-        const isoDate = !isNaN(startDate.getTime()) ? toISODate(startDate) : toISODate(new Date());
-
-        const laps = Array.from(act.getElementsByTagName('Lap'));
-        let totalSeconds = 0, totalMeters = 0;
-        laps.forEach(lap => {
-          totalSeconds += parseFloat(lap.getElementsByTagName('TotalTimeSeconds')[0]?.textContent) || 0;
-          totalMeters += parseFloat(lap.getElementsByTagName('DistanceMeters')[0]?.textContent) || 0;
-        });
-
-        const durationMinutes = Math.max(1, Math.round(totalSeconds / 60));
-        const cleanTitle = fileName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
-
-        const w = {
-          id: `tcx-${Date.now()}-${idx}`,
-          date: isoDate,
-          sport,
-          title: cleanTitle || SPORT_META[sport].label,
-          durationMinutes,
-          source: 'garmin',
-          notes: ''
-        };
-
-        if (sport === 'swim') w.distance = Math.round(totalMeters);
-        else if (sport === 'run') {
-          const km = Math.round((totalMeters / 1000) * 100) / 100;
-          w.distance = km;
-          w.pace = calculateRunPace(km, durationMinutes);
-        } else if (sport === 'bike') {
-          w.distance = Math.round((totalMeters / 1000) * 10) / 10;
-        }
-        parsed.push(w);
-      });
-      return parsed;
-    }
-
-    function parseGPXContent(xmlText, fileName) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlText, 'application/xml');
-      const trkpts = Array.from(doc.getElementsByTagName('trkpt'));
-      if (trkpts.length === 0) return [];
-
-      let totalMeters = 0;
-      let prevLat = null, prevLon = null;
-      let firstTime = null, lastTime = null;
-
-      trkpts.forEach(pt => {
-        const lat = parseFloat(pt.getAttribute('lat'));
-        const lon = parseFloat(pt.getAttribute('lon'));
-        if (!isNaN(lat) && !isNaN(lon)) {
-          if (prevLat !== null && prevLon !== null) {
-            totalMeters += haversineMeters(prevLat, prevLon, lat, lon);
-          }
-          prevLat = lat; prevLon = lon;
-        }
-        const timeStr = pt.getElementsByTagName('time')[0]?.textContent;
-        if (timeStr) {
-          const t = new Date(timeStr);
-          if (!isNaN(t.getTime())) {
-            if (!firstTime) firstTime = t;
-            lastTime = t;
-          }
-        }
-      });
-
-      const isoDate = firstTime ? toISODate(firstTime) : toISODate(new Date());
-      const durationMinutes = (firstTime && lastTime && lastTime > firstTime) ? Math.max(1, Math.round((lastTime - firstTime) / 60000)) : 60;
-      const sport = 'run';
-      const km = Math.round((totalMeters / 1000) * 100) / 100;
-
-      return [{
-        id: `gpx-${Date.now()}`,
-        date: isoDate,
-        sport,
-        title: fileName.replace(/\.[^/.]+$/, ''),
-        durationMinutes,
-        distance: km,
-        pace: calculateRunPace(km, durationMinutes),
-        source: 'garmin',
-        notes: ''
-      }];
-    }
-
-    function parseGarminCSVContent(csvText) {
+    // Dateiupload & CSV Parser mit wochenweiser Auswahl & "Alle an/abwählen"
+    function parseCSVContent(csvText) {
       const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
       if (lines.length < 2) return [];
 
-      const splitCSVLine = (line) => {
+      const splitLine = (line) => {
         const res = []; let cur = ''; let inQuotes = false;
         for (let i = 0; i < line.length; i++) {
           const ch = line[i];
@@ -1804,190 +1318,295 @@
         return res;
       };
 
-      const headers = splitCSVLine(lines[0]).map(h => h.toLowerCase());
+      const headers = splitLine(lines[0]).map(h => h.toLowerCase());
       const findCol = (keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
-      const colType = findCol(['aktivitätstyp', 'type']);
-      const colDate = findCol(['datum', 'date']);
-      const colTitle = findCol(['titel', 'title', 'name']);
-      const colDist = findCol(['distanz', 'distance']);
-      const colTime = findCol(['zeit', 'time', 'duration']);
+
+      const cType = findCol(['typ', 'type', 'aktivität']);
+      const cDate = findCol(['datum', 'date']);
+      const cTitle = findCol(['titel', 'title', 'name']);
+      const cDist = findCol(['distanz', 'distance']);
+      const cTime = findCol(['zeit', 'time', 'dauer']);
 
       const parsed = [];
       for (let r = 1; r < lines.length; r++) {
-        const cols = splitCSVLine(lines[r]);
-        if (cols.length < 3) continue;
+        const cols = splitLine(lines[r]);
+        if (cols.length < 2) continue;
 
-        const sport = mapGarminSportType(colType >= 0 ? cols[colType] : '');
-        const rawDate = colDate >= 0 ? cols[colDate].split(' ')[0] : '';
-        const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : toISODate(new Date());
-        const title = (colTitle >= 0 && cols[colTitle]) ? cols[colTitle] : SPORT_META[sport].label;
+        const rawType = cType >= 0 ? cols[cType] : '';
+        const sport = rawType.toLowerCase().includes('schwimm') ? 'swim' : rawType.toLowerCase().includes('rad') || rawType.toLowerCase().includes('cycl') ? 'bike' : rawType.toLowerCase().includes('kraft') ? 'strength' : 'run';
+        const rawDate = cDate >= 0 ? cols[cDate].split(' ')[0] : '';
+        const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : toISODate(TODAY_REF);
+        const title = cTitle >= 0 && cols[cTitle] ? cols[cTitle] : SPORT_META[sport].label;
 
-        let durationMinutes = 30;
-        if (colTime >= 0 && cols[colTime]) {
-          const parts = cols[colTime].split(':').map(Number);
-          if (parts.length === 3) durationMinutes = Math.round(parts[0]*60 + parts[1] + parts[2]/60);
-          else if (parts.length === 2) durationMinutes = Math.round(parts[0] + parts[1]/60);
+        let durationMins = 30;
+        if (cTime >= 0 && cols[cTime]) {
+          const p = cols[cTime].split(':').map(Number);
+          if (p.length === 3) durationMins = Math.round(p[0] * 60 + p[1] + p[2] / 60);
+          else if (p.length === 2) durationMins = Math.round(p[0] + p[1] / 60);
         }
 
-        const rawDist = colDist >= 0 ? parseFloat(cols[colDist].replace(',', '.')) : 0;
-        const w = { id: `csv-${Date.now()}-${r}`, date: isoDate, sport, title, durationMinutes, source: 'garmin', notes: '' };
+        const rawDist = cDist >= 0 ? parseFloat(cols[cDist].replace(',', '.')) : 0;
+        const distance = sport === 'swim' && rawDist < 100 ? rawDist * 1000 : rawDist;
 
-        if (sport === 'swim') w.distance = rawDist > 50 ? Math.round(rawDist) : Math.round(rawDist * 1000);
-        else if (sport === 'run') {
-          w.distance = rawDist || 0;
-          w.pace = calculateRunPace(w.distance, durationMinutes);
-        } else if (sport === 'bike') {
-          w.distance = rawDist || 0;
-        }
-        parsed.push(w);
+        parsed.push({ id: `csv-${Date.now()}-${r}`, date: isoDate, sport, title, durationMinutes: durationMins, distance, source: 'import' });
       }
       return parsed;
     }
 
-    function haversineMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = deg => (deg * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
-      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-    }
+    async function handleActivityFileUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
 
-    function mapGarminSportType(raw) {
-      const s = String(raw || '').toLowerCase();
-      if (s.includes('swim') || s.includes('schwimm')) return 'swim';
-      if (s.includes('bik') || s.includes('cycl') || s.includes('rad')) return 'bike';
-      if (s.includes('strength') || s.includes('kraft')) return 'strength';
-      return 'run';
-    }
-
-    function exportFullBackup() {
-      const dataStr = JSON.stringify(workouts, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TriLog_Backup_${toISODate(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Sicherungsdatei erstellt');
-    }
-
-    function importFullBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        try {
-          const imported = JSON.parse(evt.target.result);
-          if (Array.isArray(imported)) {
-            workouts = imported;
-            saveData();
-            renderApp();
-            hideModal('modal-import');
-            showToast('Backup erfolgreich eingespielt');
-          } else {
-            showToast('Ungültiges Backup-Format');
-          }
-        } catch (err) {
-          showToast('Fehler beim Lesen der Backup-Datei');
+      let allParsed = [];
+      for (const file of files) {
+        const text = await file.text();
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith('.csv')) {
+          allParsed = allParsed.concat(parseCSVContent(text));
+        } else {
+          allParsed.push({ id: `imp-${Date.now()}`, date: toISODate(currentWeekStart), sport: 'run', title: file.name.replace(/\.[^/.]+$/, ''), durationMinutes: 60, distance: 10, source: 'import' });
         }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-
-    function resetAllData() {
-      workouts = [];
-      saveData();
-      hideModal('modal-import');
-      renderApp();
-      showToast('Alle Daten wurden zurückgesetzt');
-    }
-
-    function exportWeekToPDF() {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        window.print();
-        return;
       }
 
+      e.target.value = '';
+      if (allParsed.length === 0) { showToast('Keine Einheiten in Datei gefunden'); return; }
+
+      pendingCsvWorkouts = allParsed;
+      renderCsvWeeksSelection(pendingCsvWorkouts);
+    }
+
+    function renderCsvWeeksSelection(items) {
+      const box = document.getElementById('csv-weeks-selection-box');
+      const container = document.getElementById('csv-weeks-checkboxes-container');
+      container.innerHTML = '';
+
+      const weeksMap = {};
+      items.forEach(w => {
+        const d = new Date(w.date + 'T00:00:00');
+        const monday = getMondayOfWeek(d);
+        const { week, year } = getISOWeekNumber(monday);
+        const key = `${year}-W${String(week).padStart(2, '0')}`;
+        if (!weeksMap[key]) {
+          weeksMap[key] = { mondayStr: toISODate(monday), label: `KW ${week} / ${year} (${formatShortDate(monday)})`, count: 0 };
+        }
+        weeksMap[key].count++;
+      });
+
+      Object.keys(weeksMap).sort().forEach(key => {
+        const info = weeksMap[key];
+        const labelEl = document.createElement('label');
+        labelEl.className = 'flex items-center justify-between p-2 rounded-xl bg-white dark:bg-[#121620] border border-slate-200 dark:border-white/10 text-xs cursor-pointer';
+        labelEl.innerHTML = `
+          <div class="flex items-center gap-2">
+            <input type="checkbox" name="import-week-cb" value="${info.mondayStr}" checked class="w-4 h-4 rounded text-slate-900 focus:ring-slate-900" />
+            <span class="font-semibold text-slate-900 dark:text-white">${info.label}</span>
+          </div>
+          <span class="text-slate-400">${info.count} Einheiten</span>
+        `;
+        container.appendChild(labelEl);
+      });
+
+      box.classList.remove('hidden');
+    }
+
+    function toggleSelectAllWeeks(checkedState) {
+      document.querySelectorAll('input[name="import-week-cb"]').forEach(cb => { cb.checked = checkedState; });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const confirmBtn = document.getElementById('btn-confirm-csv-import');
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', () => {
+          const selectedMondays = Array.from(document.querySelectorAll('input[name="import-week-cb"]:checked'))
+            .map(cb => cb.value);
+
+          if (selectedMondays.length === 0) { showToast('Keine Woche ausgewählt'); return; }
+
+          const filtered = pendingCsvWorkouts.filter(w => {
+            const d = new Date(w.date + 'T00:00:00');
+            const mondayStr = toISODate(getMondayOfWeek(d));
+            return selectedMondays.includes(mondayStr);
+          });
+
+          const existingDatesInWeeks = new Set();
+          selectedMondays.forEach(mStr => {
+            const mDate = new Date(mStr + 'T00:00:00');
+            for (let i = 0; i < 7; i++) existingDatesInWeeks.add(toISODate(addDays(mDate, i)));
+          });
+
+          const hasExisting = workouts.some(w => !w.isDayNote && existingDatesInWeeks.has(w.date));
+          if (hasExisting) {
+            if (!confirm('Für mindestens eine der ausgewählten Wochen existieren bereits Einheiten. Möchtest du diese bestehenden Daten überschreiben?')) {
+              return;
+            }
+            workouts = workouts.filter(w => w.isDayNote || !existingDatesInWeeks.has(w.date));
+          }
+
+          filtered.forEach(w => workouts.push(w));
+          saveData();
+          hideModal('modal-import');
+          document.getElementById('csv-weeks-selection-box').classList.add('hidden');
+          renderApp();
+          showToast(`${filtered.length} Einheiten erfolgreich importiert`);
+        });
+      }
+    });
+
+    // Völlig neu gestalteter PDF-Export entsprechend allen Anforderungen
+    function exportWeekToPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
       const { week, year } = getISOWeekNumber(currentWeekStart);
       const sunday = addDays(currentWeekStart, 6);
       const weekRangeStr = `${formatShortDate(currentWeekStart)} – ${formatShortDate(sunday)} ${sunday.getFullYear()}`;
       const weekWorkouts = getWorkoutsForCurrentWeek();
 
-      let totalMins = 0, swimDist = 0, swimMins = 0, bikeDist = 0, bikeMins = 0, runDist = 0, runMins = 0, strengthMins = 0;
+      let totalMins = 0;
+      let sMins = 0, sDist = 0;
+      let bMins = 0, bDist = 0;
+      let rMins = 0, rDist = 0;
+      let stMins = 0;
+
       weekWorkouts.forEach(w => {
-        if (w.isDayNote) return;
-        const m = Number(w.durationMinutes) || 0;
-        totalMins += m;
-        if (w.sport === 'swim') { swimDist += Number(w.distance) || 0; swimMins += m; }
-        if (w.sport === 'bike') { bikeDist += Number(w.distance) || 0; bikeMins += m; }
-        if (w.sport === 'run') { runDist += Number(w.distance) || 0; runMins += m; }
-        if (w.sport === 'strength') { strengthMins += m; }
+        if (!w.isDayNote) {
+          const m = Number(w.durationMinutes) || 0;
+          totalMins += m;
+          if (w.sport === 'swim') { sMins += m; sDist += Number(w.distance) || 0; }
+          if (w.sport === 'bike') { bMins += m; bDist += Number(w.distance) || 0; }
+          if (w.sport === 'run') { rMins += m; rDist += Number(w.distance) || 0; }
+          if (w.sport === 'strength') { stMins += m; }
+        }
       });
 
+      // Header mit KW, Jahr und Zeitraum (Zentriert)
       doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, 210, 28, 'F');
+      doc.rect(0, 0, 210, 26, 'F');
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(18);
-      doc.text(`TriLog – Trainingswoche KW ${week} / ${year}`, 14, 13);
+      doc.setFontSize(16);
+      doc.text(`KW ${week} / ${year} – TrainingsLog`, 105, 11, { align: 'center' });
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
+      doc.setFontSize(9.5);
       doc.setTextColor(203, 213, 225);
-      doc.text(`Zeitraum: ${weekRangeStr}   |   Gesamtzeit: ${formatDuration(totalMins)}`, 14, 21);
+      doc.text(`Zeitraum: ${weekRangeStr}`, 105, 19, { align: 'center' });
 
+      // Gesamte Übersicht der Woche als Tabelle (Zentriert)
       doc.autoTable({
-        startY: 34,
-        head: [['Schwimmen', 'Radfahren', 'Laufen', 'Krafttraining', 'Gesamt']],
+        startY: 30,
+        margin: { left: 14, right: 14 },
+        head: [['Gesamtzeit', 'Schwimmen', 'Radfahren', 'Laufen', 'Kraft', 'Einheiten']],
         body: [[
-          `${Math.round(swimDist)} m\n(${formatDuration(swimMins)})`,
-          `${formatNumberDE(bikeDist, 1)} km\n(${formatDuration(bikeMins)})`,
-          `${formatNumberDE(runDist, 1)} km\n(${formatDuration(runMins)})`,
-          `${formatDuration(strengthMins)}`,
-          `${formatDuration(totalMins)}`
+          formatDuration(totalMins),
+          `${Math.round(sDist)} m\n(${formatDuration(sMins)})`,
+          `${formatNumberDE(bDist, 1)} km\n(${formatDuration(bMins)})`,
+          `${formatNumberDE(rDist, 1)} km\n(${formatDuration(rMins)})`,
+          formatDuration(stMins),
+          `${weekWorkouts.length} Stk.`
         ]],
         theme: 'grid',
-        headStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 9 },
-        bodyStyles: { textColor: [30, 41, 59], fontSize: 9, cellPadding: 3 },
-        styles: { halign: 'center', lineColor: [226, 232, 240], lineWidth: 0.2 }
+        headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
+        bodyStyles: { textColor: [15, 23, 42], fontSize: 8, cellPadding: 2.5, fontStyle: 'bold', halign: 'center' },
+        styles: { lineColor: [203, 213, 225], lineWidth: 0.2 }
       });
 
+      // Auflistung der einzelnen Tage (Tagesnotizen unter Tag & Datum; Einheitsnotiz in eigener Spalte)
       const tableRows = [];
       for (let i = 0; i < 7; i++) {
         const d = addDays(currentWeekStart, i);
         const iso = toISODate(d);
-        const dayStr = `${DAY_NAMES[i].slice(0, 2)}, ${d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}`;
-        const dayItems = workouts.filter(w => w.date === iso && !w.isDayNote);
-        const dayNote = workouts.find(w => w.date === iso && w.isDayNote)?.notes || '';
+        const dayNoteObj = workouts.find(w => w.isDayNote && w.date === iso);
+        const dayGeneralNote = dayNoteObj && dayNoteObj.notes ? `Tagesnotiz: ${dayNoteObj.notes}` : '';
+        
+        const dayHeaderFormatted = `${DAY_NAMES[i]}\n${d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}${dayGeneralNote ? '\n\n' + dayGeneralNote : ''}`;
+
+        const dayItems = workouts.filter(w => !w.isDayNote && w.date === iso);
 
         if (dayItems.length === 0) {
-          tableRows.push([dayStr, '–', 'Ruhetag', '–', dayNote]);
+          tableRows.push([dayHeaderFormatted, 'Ruhetag', 'Keine Einheiten', '–', '']);
         } else {
           dayItems.forEach((w, idx) => {
             const label = SPORT_META[w.sport]?.label || w.sport;
             const details = [`Zeit: ${formatDuration(w.durationMinutes)}`];
-            if (w.distance) details.push(`Distanz: ${w.distance}`);
-            tableRows.push([idx === 0 ? dayStr : '', label, w.title, details.join(' | '), idx === 0 ? dayNote : (w.notes || '')]);
+            if (w.distance) details.push(`Dist: ${w.distance}${w.sport === 'swim' ? 'm' : 'km'}`);
+            if (w.pace) details.push(`Pace: ${w.pace}/km`);
+            if (w.heartRate) details.push(`ø HF: ${w.heartRate} bpm`);
+            if (w.elevation !== undefined && w.elevation !== '') details.push(`Höhenmeter: ${w.elevation} hm`);
+            if (w.watts) details.push(`ø Watt: ${w.watts}W`);
+
+            tableRows.push([
+              idx === 0 ? dayHeaderFormatted : '',
+              label,
+              w.title,
+              details.join(' | '),
+              w.notes || ''
+            ]);
           });
         }
       }
 
       doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 8,
-        head: [['Tag', 'Disziplin', 'Einheit', 'Metriken', 'Notizen / Tagesnotiz']],
+        startY: doc.lastAutoTable.finalY + 5,
+        margin: { left: 14, right: 14 },
+        head: [['Tag & Datum / Tagesnotiz', 'Disziplin', 'Einheit', 'Details', 'Notiz']],
         body: tableRows,
-        theme: 'striped',
-        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
-        bodyStyles: { textColor: [30, 41, 59], fontSize: 8, cellPadding: 2.8, valign: 'top' },
-        styles: { overflow: 'linebreak', lineColor: [226, 232, 240], lineWidth: 0.1 }
+        theme: 'grid',
+        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.5 },
+        bodyStyles: { textColor: [30, 41, 59], fontSize: 7, cellPadding: 2, valign: 'middle' },
+        columnStyles: {
+          0: { cellWidth: 38, fontStyle: 'bold' },
+          1: { cellWidth: 26 },
+          2: { cellWidth: 36 },
+          3: { cellWidth: 48, fontStyle: 'normal' },
+          4: { cellWidth: 34, fontStyle: 'normal' }
+        },
+        styles: { overflow: 'linebreak', lineColor: [203, 213, 225], lineWidth: 0.2 },
+        didParseCell: function(data) {
+          if (data.section === 'body') {
+            if (data.row.index % 2 === 1) {
+              data.cell.styles.fillColor = [248, 250, 252];
+            } else {
+              data.cell.styles.fillColor = [255, 255, 255];
+            }
+            const currentDayText = data.table.body[data.row.index].cells[0].text[0];
+            if (currentDayText && currentDayText.trim().length > 0 && data.row.index > 0) {
+              data.cell.styles.lineWidth = { top: 0.8, right: 0.2, bottom: 0.2, left: 0.2 };
+              data.cell.styles.lineColor = { top: [15, 23, 42], right: [203, 213, 225], bottom: [203, 213, 225], left: [203, 213, 225] };
+            }
+          }
+        },
+        pageBreak: 'avoid'
       });
 
-      doc.save(`TriLog_KW${week}_${year}.pdf`);
-      showToast('PDF Export heruntergeladen');
+      doc.save(`TrainingsLog_KW${week}_${year}.pdf`);
+      showToast('PDF erfolgreich erstellt');
+    }
+
+    function setTheme(mode) {
+      const html = document.documentElement;
+      if (mode === 'dark') {
+        html.classList.add('dark');
+        localStorage.setItem('trilog_theme', 'dark');
+      } else {
+        html.classList.remove('dark');
+        localStorage.setItem('trilog_theme', 'light');
+      }
+      updateThemeButtons();
+    }
+
+    function updateThemeButtons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const btnLight = document.getElementById('theme-btn-light');
+      const btnDark = document.getElementById('theme-btn-dark');
+
+      if (isDark) {
+        if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-xs';
+        if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+      } else {
+        if (btnLight) btnLight.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-xs';
+        if (btnDark) btnDark.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+      }
     }
 
     function showModal(id) {
@@ -2003,36 +1622,95 @@
     let toastTimer = null;
     function showToast(message) {
       const toast = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = message;
-      toast.classList.remove('hidden'); toast.classList.add('flex');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('flex'); }, 2800);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function exportBackupJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(workouts, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `TrainingsLog_Backup_${toISODate(new Date())}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast('Backup exportiert');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (Array.isArray(parsed)) {
+            workouts = parsed;
+            saveData();
+            renderApp();
+            hideModal('modal-import');
+            showToast('Backup erfolgreich importiert');
+          } else {
+            showToast('Ungültiges Backup-Format');
+          }
+        } catch(err) {
+          showToast('Fehler beim Lesen der Backup-Datei');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('trilog_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+      updateThemeButtons();
+
       loadData();
       renderApp();
 
       document.getElementById('btn-prev-week').addEventListener('click', () => { currentWeekStart = addDays(currentWeekStart, -7); renderApp(); });
       document.getElementById('btn-next-week').addEventListener('click', () => { currentWeekStart = addDays(currentWeekStart, 7); renderApp(); });
-      document.getElementById('btn-today-week').addEventListener('click', () => { currentWeekStart = getMondayOfWeek(new Date()); renderApp(); });
+      document.getElementById('btn-today-week').addEventListener('click', () => { currentWeekStart = getMondayOfWeek(TODAY_REF); renderApp(); });
 
-      document.getElementById('btn-add-global').addEventListener('click', () => openAddModalForDate(toISODate(new Date())));
-      document.getElementById('fab-add-workout').addEventListener('click', () => openAddModalForDate(toISODate(new Date())));
+      document.getElementById('btn-add-global').addEventListener('click', () => openAddModalForDate(toISODate(TODAY_REF)));
+      document.getElementById('fab-add-workout').addEventListener('click', () => openAddModalForDate(toISODate(TODAY_REF)));
 
       document.getElementById('btn-close-workout-modal').addEventListener('click', () => hideModal('modal-workout'));
       document.getElementById('btn-cancel-workout').addEventListener('click', () => hideModal('modal-workout'));
       document.getElementById('btn-delete-workout').addEventListener('click', deleteCurrentWorkout);
       document.getElementById('form-workout').addEventListener('submit', handleWorkoutFormSubmit);
 
-      document.querySelectorAll('.sport-btn').forEach(btn => btn.addEventListener('click', () => selectSportTab(btn.dataset.sport)));
+      document.querySelectorAll('.sport-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectSportTab(btn.dataset.sport));
+      });
+
       ['workout-hours', 'workout-minutes', 'swim-distance', 'run-distance'].forEach(id => {
-        document.getElementById(id).addEventListener('input', recalculateLivePaces);
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', recalculateLivePaces);
       });
 
       document.getElementById('btn-import-open').addEventListener('click', () => showModal('modal-import'));
       document.getElementById('btn-close-import').addEventListener('click', () => hideModal('modal-import'));
-      document.getElementById('input-garmin-file').addEventListener('change', handleGarminFileUpload);
+      document.getElementById('input-activity-file').addEventListener('change', handleActivityFileUpload);
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        if (confirm('Wirklich alle Daten zurücksetzen?')) {
+          workouts = []; saveData(); hideModal('modal-import'); renderApp(); showToast('App zurückgesetzt');
+        }
+      });
 
       document.getElementById('btn-export-pdf').addEventListener('click', exportWeekToPDF);
     });
