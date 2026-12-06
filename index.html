@@ -1639,10 +1639,11 @@
       const dlAnchor = document.createElement('a');
       dlAnchor.setAttribute("href", dataStr);
       dlAnchor.setAttribute("download", `TrainingsLog_Backup_${toISODate(new Date())}.json`);
+      dlAnchor.setAttribute("target", "_blank");
       document.body.appendChild(dlAnchor);
       dlAnchor.click();
       dlAnchor.remove();
-      showToast('Backup heruntergeladen');
+      showToast('Backup Export vorbereitet');
     }
 
     function importBackupJSON(e) {
