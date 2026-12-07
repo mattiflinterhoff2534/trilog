@@ -1221,11 +1221,37 @@
       const headers = splitLine(lines[0]).map(h => h.toLowerCase());
       const findCol = (keys) => headers.findIndex(h => keys.some(k => h.includes(k)));
 
-      const cType = findCol(['typ', 'type', 'aktivität']);
+      const cType = findCol(['aktivitätstyp', 'activity type', 'typ', 'type', 'aktivität', 'sport']);
       const cDate = findCol(['datum', 'date']);
       const cTitle = findCol(['titel', 'title', 'name']);
       const cDist = findCol(['distanz', 'distance']);
       const cTime = findCol(['zeit', 'time', 'dauer']);
+      const cHr = findCol(['durchschnittliche herzfrequenz', 'avg hr', 'herzfrequenz', 'heart rate', 'ø hf']);
+      const cElev = findCol(['positiver höhenunterschied', 'höhenmeter', 'elevation', 'ascent', 'anstieg']);
+      const cWatts = findCol(['durchschnittliche leistung', 'avg power', 'leistung', 'watt', 'watts', 'power']);
+
+      const detectSportFromText = (text) => {
+        const t = (text || '').toLowerCase();
+        if (t.includes('schwimm') || t.includes('swim') || t.includes('pool') || t.includes('freiwasser')) return 'swim';
+        if (
+          t.includes('rad') ||
+          t.includes('bike') ||
+          t.includes('biking') ||
+          t.includes('cycl') ||
+          t.includes('rennrad') ||
+          t.includes('mtb') ||
+          t.includes('mountainbike') ||
+          t.includes('gravel') ||
+          t.includes('zwift') ||
+          t.includes('virtual ride') ||
+          t.includes('indoor ride') ||
+          t.includes('ergometer') ||
+          t.includes('rolle') ||
+          t.includes('spinning')
+        ) return 'bike';
+        if (t.includes('kraft') || t.includes('strength') || t.includes('gym') || t.includes('athletik') || t.includes('core') || t.includes('stabi')) return 'strength';
+        return 'run';
+      };
 
       const parsed = [];
       for (let r = 1; r < lines.length; r++) {
@@ -1233,10 +1259,11 @@
         if (cols.length < 2) continue;
 
         const rawType = cType >= 0 ? cols[cType] : '';
-        const sport = rawType.toLowerCase().includes('schwimm') ? 'swim' : rawType.toLowerCase().includes('rad') || rawType.toLowerCase().includes('cycl') ? 'bike' : rawType.toLowerCase().includes('kraft') ? 'strength' : 'run';
+        const rawTitle = cTitle >= 0 ? cols[cTitle] : '';
+        const sport = detectSportFromText(`${rawType} ${rawTitle}`);
         const rawDate = cDate >= 0 ? cols[cDate].split(' ')[0] : '';
         const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : toISODate(TODAY_REF);
-        const title = cTitle >= 0 && cols[cTitle] ? cols[cTitle] : SPORT_META[sport].label;
+        const title = rawTitle ? rawTitle : SPORT_META[sport].label;
 
         let durationMins = 30;
         if (cTime >= 0 && cols[cTime]) {
@@ -1246,11 +1273,133 @@
         }
 
         const rawDist = cDist >= 0 ? parseFloat(cols[cDist].replace(',', '.')) : 0;
-        const distance = sport === 'swim' && rawDist < 100 ? rawDist * 1000 : rawDist;
+        const distance = sport === 'swim' && rawDist < 100 ? rawDist * 1000 : (isNaN(rawDist) ? 0 : rawDist);
 
-        parsed.push({ id: `csv-${Date.now()}-${r}`, date: isoDate, sport, title, durationMinutes: durationMins, distance, source: 'import' });
+        const item = { id: `csv-${Date.now()}-${r}`, date: isoDate, sport, title, durationMinutes: durationMins, distance, source: 'import' };
+        if (cHr >= 0 && cols[cHr]) {
+          const hr = parseInt(cols[cHr], 10);
+          if (!isNaN(hr) && hr > 0) item.heartRate = hr;
+        }
+        if (sport === 'bike') {
+          if (cElev >= 0 && cols[cElev]) {
+            const elev = parseInt(cols[cElev], 10);
+            if (!isNaN(elev)) item.elevation = elev;
+          }
+          if (cWatts >= 0 && cols[cWatts]) {
+            const watts = parseInt(cols[cWatts], 10);
+            if (!isNaN(watts) && watts > 0) item.watts = watts;
+          }
+        }
+        parsed.push(item);
       }
       return parsed;
+    }
+
+    function parseXMLActivity(xmlText, fileName) {
+      const parser = new DOMParser();
+      const xml = parser.parseFromString(xmlText, 'text/xml');
+      const lowerName = (fileName || '').toLowerCase();
+
+      const detectSport = (str) => {
+        const t = (str || '').toLowerCase();
+        if (t.includes('swim') || t.includes('schwimm') || t.includes('lap_swimming') || t.includes('open_water')) return 'swim';
+        if (t.includes('bik') || t.includes('cycl') || t.includes('rad') || t.includes('ride') || t.includes('zwift') || t.includes('mtb') || t.includes('gravel')) return 'bike';
+        if (t.includes('strength') || t.includes('kraft') || t.includes('training')) return 'strength';
+        return 'run';
+      };
+
+      // TCX Format
+      const activityEl = xml.querySelector('Activity');
+      if (activityEl) {
+        const sportAttr = activityEl.getAttribute('Sport') || '';
+        const notesEl = activityEl.querySelector('Notes');
+        const sport = detectSport(`${sportAttr} ${notesEl ? notesEl.textContent : ''} ${lowerName}`);
+        const idEl = activityEl.querySelector('Id');
+        const isoDate = idEl && idEl.textContent ? idEl.textContent.slice(0, 10) : toISODate(currentWeekStart);
+
+        let totalSec = 0;
+        let totalMeters = 0;
+        activityEl.querySelectorAll('Lap').forEach(lap => {
+          totalSec += parseFloat(lap.querySelector('TotalTimeSeconds')?.textContent || '0') || 0;
+          totalMeters += parseFloat(lap.querySelector('DistanceMeters')?.textContent || '0') || 0;
+        });
+
+        const hrValues = Array.from(activityEl.querySelectorAll('AverageHeartRateBpm > Value, HeartRateBpm > Value'))
+          .map(el => parseInt(el.textContent, 10))
+          .filter(v => !isNaN(v) && v > 0);
+        const avgHr = hrValues.length > 0 ? Math.round(hrValues.reduce((a, b) => a + b, 0) / hrValues.length) : undefined;
+
+        const durationMinutes = Math.max(1, Math.round(totalSec / 60));
+        const distance = sport === 'swim' ? Math.round(totalMeters) : Number((totalMeters / 1000).toFixed(2));
+        const title = (notesEl && notesEl.textContent.trim()) || fileName.replace(/\.[^/.]+$/, '') || SPORT_META[sport].label;
+
+        const item = { id: `tcx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, date: isoDate, sport, title, durationMinutes, distance, source: 'import' };
+        if (avgHr) item.heartRate = avgHr;
+        return item;
+      }
+
+      // GPX Format
+      const trkEl = xml.querySelector('trk');
+      if (trkEl) {
+        const typeText = trkEl.querySelector('type')?.textContent || '';
+        const nameText = trkEl.querySelector('name')?.textContent || '';
+        const sport = detectSport(`${typeText} ${nameText} ${lowerName}`);
+        const firstTime = xml.querySelector('trkpt > time, metadata > time')?.textContent || '';
+        const isoDate = firstTime ? firstTime.slice(0, 10) : toISODate(currentWeekStart);
+
+        const pts = Array.from(xml.querySelectorAll('trkpt'));
+        let distMeters = 0;
+        let elevGain = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const lat1 = parseFloat(pts[i - 1].getAttribute('lat'));
+          const lon1 = parseFloat(pts[i - 1].getAttribute('lon'));
+          const lat2 = parseFloat(pts[i].getAttribute('lat'));
+          const lon2 = parseFloat(pts[i].getAttribute('lon'));
+          if (!isNaN(lat1) && !isNaN(lon1) && !isNaN(lat2) && !isNaN(lon2)) {
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            distMeters += R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+          }
+          const ele1 = parseFloat(pts[i - 1].querySelector('ele')?.textContent || '');
+          const ele2 = parseFloat(pts[i].querySelector('ele')?.textContent || '');
+          if (!isNaN(ele1) && !isNaN(ele2) && ele2 > ele1) elevGain += (ele2 - ele1);
+        }
+
+        let durationMinutes = 60;
+        if (pts.length >= 2) {
+          const tStart = Date.parse(pts[0].querySelector('time')?.textContent || '');
+          const tEnd = Date.parse(pts[pts.length - 1].querySelector('time')?.textContent || '');
+          if (!isNaN(tStart) && !isNaN(tEnd) && tEnd > tStart) {
+            durationMinutes = Math.max(1, Math.round((tEnd - tStart) / 60000));
+          }
+        }
+
+        const distance = sport === 'swim' ? Math.round(distMeters) : Number((distMeters / 1000).toFixed(2));
+        const item = {
+          id: `gpx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          date: isoDate,
+          sport,
+          title: nameText.trim() || fileName.replace(/\.[^/.]+$/, '') || SPORT_META[sport].label,
+          durationMinutes,
+          distance,
+          source: 'import'
+        };
+        if (sport === 'bike' && elevGain > 0) item.elevation = Math.round(elevGain);
+        return item;
+      }
+
+      const fallbackSport = detectSport(lowerName);
+      return {
+        id: `imp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        date: toISODate(currentWeekStart),
+        sport: fallbackSport,
+        title: fileName.replace(/\.[^/.]+$/, ''),
+        durationMinutes: 60,
+        distance: 0,
+        source: 'import'
+      };
     }
 
     async function handleActivityFileUpload(e) {
@@ -1264,7 +1413,7 @@
         if (lower.endsWith('.csv')) {
           allParsed = allParsed.concat(parseCSVContent(text));
         } else {
-          allParsed.push({ id: `imp-${Date.now()}`, date: toISODate(currentWeekStart), sport: 'run', title: file.name.replace(/\.[^/.]+$/, ''), durationMinutes: 60, distance: 10, source: 'import' });
+          allParsed.push(parseXMLActivity(text, file.name));
         }
       }
 
