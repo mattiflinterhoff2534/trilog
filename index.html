@@ -177,28 +177,46 @@
     <!-- REITER 1: Wochenübersicht -->
     <div id="tab-content-weekly" class="space-y-6">
       <!-- Wochen-Navigation Bar -->
-      <section aria-label="Wochenauswahl" class="ios-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <button id="btn-prev-week" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1C212D] hover:bg-slate-100 dark:hover:bg-[#252C3D] active:scale-95 transition text-slate-700 dark:text-slate-200" title="Vorherige Woche">
-            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-          </button>
-          <div class="px-2 sm:px-3">
-            <div class="flex items-center gap-2">
-              <h2 id="week-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">KW 49 / 2026</h2>
-              <span id="current-week-badge" class="hidden px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900">Aktuell</span>
+      <section aria-label="Wochenauswahl" class="ios-card p-3 sm:p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="btn-prev-week" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1C212D] hover:bg-slate-100 dark:hover:bg-[#252C3D] active:scale-95 transition text-slate-700 dark:text-slate-200" title="Vorherige Woche">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <div class="px-2 sm:px-3">
+              <div class="flex items-center gap-2">
+                <h2 id="week-title" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">KW 49 / 2026</h2>
+                <span id="current-week-badge" class="hidden px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900">Aktuell</span>
+              </div>
+              <p id="week-range" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">30. Nov – 06. Dez 2026</p>
             </div>
-            <p id="week-range" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">30. Nov – 06. Dez 2026</p>
+            <button id="btn-next-week" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1C212D] hover:bg-slate-100 dark:hover:bg-[#252C3D] active:scale-95 transition text-slate-700 dark:text-slate-200" title="Nächste Woche">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
           </div>
-          <button id="btn-next-week" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#1C212D] hover:bg-slate-100 dark:hover:bg-[#252C3D] active:scale-95 transition text-slate-700 dark:text-slate-200" title="Nächste Woche">
-            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btn-today-week" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#1C212D] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition">Heute</button>
+            <button id="btn-add-global" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1C212D] hover:bg-slate-200 dark:hover:bg-[#252C3D] text-xs sm:text-sm font-semibold text-slate-900 dark:text-white transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Einheit hinzufügen</span>
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-2 ml-auto">
-          <button id="btn-today-week" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#1C212D] text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition">Heute</button>
-          <button id="btn-add-global" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1C212D] hover:bg-slate-200 dark:hover:bg-[#252C3D] text-xs sm:text-sm font-semibold text-slate-900 dark:text-white transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Einheit hinzufügen</span>
-          </button>
+
+        <!-- Auswahl Wochentyp: Belastungswoche / Entlastungswoche / Wettkampfwoche -->
+        <div class="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Wochenfokus:</span>
+          <div class="flex flex-wrap items-center gap-1.5" id="week-type-selector">
+            <button type="button" data-weektype="Belastungswoche" onclick="setWeekType('Belastungswoche')" class="weektype-btn px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
+              Belastungswoche
+            </button>
+            <button type="button" data-weektype="Entlastungswoche" onclick="setWeekType('Entlastungswoche')" class="weektype-btn px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
+              Entlastungswoche
+            </button>
+            <button type="button" data-weektype="Wettkampfwoche" onclick="setWeekType('Wettkampfwoche')" class="weektype-btn px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
+              Wettkampfwoche
+            </button>
+          </div>
         </div>
       </section>
 
@@ -509,12 +527,12 @@
 
   <script>
     const STORAGE_KEY = 'trilog_workouts_v3';
-    const GOALS_STORAGE_KEY = 'trilog_yearly_goals_v1';
+    const WEEK_TYPES_STORAGE_KEY = 'trilog_week_types_v1';
     const TODAY_REF = new Date();
 
     let currentWeekStart = getMondayOfWeek(TODAY_REF);
     let workouts = [];
-    let yearlyGoals = { totalHours: '', swimKm: '', bikeKm: '', runKm: '' };
+    let weekTypes = {};
     let forecastMetric = 'hours';
     let currentTab = 'weekly';
     let pendingCsvWorkouts = [];
@@ -608,9 +626,11 @@
         workouts = [];
       }
       try {
-        const rawGoals = localStorage.getItem(GOALS_STORAGE_KEY);
-        if (rawGoals) yearlyGoals = { ...yearlyGoals, ...JSON.parse(rawGoals) };
-      } catch (e) {}
+        const rawWeekTypes = localStorage.getItem(WEEK_TYPES_STORAGE_KEY);
+        weekTypes = rawWeekTypes ? JSON.parse(rawWeekTypes) : {};
+      } catch (e) {
+        weekTypes = {};
+      }
     }
 
     function saveData() {
@@ -619,17 +639,26 @@
       } catch (e) {}
     }
 
-    function saveYearlyGoals() {
+    function saveWeekTypes() {
       try {
-        localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(yearlyGoals));
+        localStorage.setItem(WEEK_TYPES_STORAGE_KEY, JSON.stringify(weekTypes));
       } catch (e) {}
     }
 
-    function updateYearlyGoal(field, val) {
-      yearlyGoals[field] = val;
-      saveYearlyGoals();
-      renderForecastOverview();
-      if (window.lucide) lucide.createIcons();
+    function getCurrentWeekKey() {
+      return toISODate(currentWeekStart);
+    }
+
+    function setWeekType(type) {
+      const key = getCurrentWeekKey();
+      if (weekTypes[key] === type) {
+        delete weekTypes[key];
+      } else {
+        weekTypes[key] = type;
+      }
+      saveWeekTypes();
+      renderWeekHeader();
+      showToast(weekTypes[key] ? `${type} ausgewählt` : 'Wochenfokus entfernt');
     }
 
     function setForecastMetric(metric) {
@@ -684,6 +713,16 @@
       const isCurrentWeek = toISODate(currentWeekStart) === toISODate(getMondayOfWeek(TODAY_REF));
       const badge = document.getElementById('current-week-badge');
       if (badge) badge.classList.toggle('hidden', !isCurrentWeek);
+
+      const selectedType = weekTypes[getCurrentWeekKey()] || '';
+      document.querySelectorAll('.weektype-btn').forEach(btn => {
+        const isSel = btn.dataset.weektype === selectedType;
+        btn.className = `weektype-btn px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
+          isSel
+            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-2xs'
+            : 'bg-slate-50 dark:bg-[#1C212D] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-[#252C3D]'
+        }`;
+      });
     }
 
     function renderDashboard() {
@@ -1017,7 +1056,6 @@
       let totalMins = 0, swimDist = 0, bikeDist = 0, runDist = 0, strengthMins = 0, totalSessions = yearWorkouts.length;
       let swimMins = 0, bikeMins = 0, runMins = 0, bikeElev = 0;
 
-      // 52 Wochen-Buckets aufbauen
       const weeklySeries = Array.from({ length: 52 }, (_, idx) => {
         const wStart = addDays(startMonday, idx * 7);
         const { week } = getISOWeekNumber(wStart);
@@ -1037,7 +1075,6 @@
         };
       });
 
-      // Tages-Minuten für Heatmap & Streak
       const dailyMinsMap = {};
       let longestWorkout = null;
 
@@ -1068,7 +1105,6 @@
         }
       });
 
-      // Beste Trainingswoche & längste Serie (Streak)
       let bestWeek = weeklySeries[0];
       weeklySeries.forEach(b => {
         if (b.totalMins > bestWeek.totalMins) bestWeek = b;
@@ -1109,7 +1145,6 @@
         activeDaysCount,
         restDaysCount,
         weeklySeries,
-        dailyMinsMap,
         longestWorkout,
         bestWeek,
         maxStreak
@@ -1220,56 +1255,6 @@
       `;
     }
 
-    function buildActivityHeatmapHTML(data) {
-      const weeksCount = Math.min(52, Math.max(data.elapsedWeeksCount, 16));
-      let colsHTML = '';
-
-      for (let w = 0; w < weeksCount; w++) {
-        let cells = '';
-        for (let d = 0; d < 7; d++) {
-          const curDate = addDays(data.startMonday, w * 7 + d);
-          const iso = toISODate(curDate);
-          const mins = data.dailyMinsMap[iso] || 0;
-          let colorClass = 'bg-slate-100 dark:bg-[#1C212D]';
-          if (mins > 0 && mins < 45) colorClass = 'bg-emerald-200 dark:bg-emerald-900/60';
-          else if (mins >= 45 && mins < 90) colorClass = 'bg-emerald-400 dark:bg-emerald-700';
-          else if (mins >= 90 && mins < 150) colorClass = 'bg-emerald-500 dark:bg-emerald-500';
-          else if (mins >= 150) colorClass = 'bg-emerald-700 dark:bg-emerald-400';
-
-          cells += `<div class="w-3 h-3 rounded-[3px] ${colorClass} transition-transform hover:scale-125" title="${curDate.toLocaleDateString('de-DE')}: ${mins > 0 ? formatDuration(mins) : 'Ruhetag'}"></div>`;
-        }
-        colsHTML += `<div class="flex flex-col gap-1">${cells}</div>`;
-      }
-
-      return `
-        <div class="space-y-3">
-          <div class="overflow-x-auto pb-1">
-            <div class="flex items-start gap-1 min-w-max">
-              <div class="flex flex-col gap-1 pr-1.5 text-[9px] font-semibold text-slate-400 leading-3">
-                <span class="h-3">Mo</span>
-                <span class="h-3 opacity-0">Di</span>
-                <span class="h-3">Mi</span>
-                <span class="h-3 opacity-0">Do</span>
-                <span class="h-3">Fr</span>
-                <span class="h-3 opacity-0">Sa</span>
-                <span class="h-3">So</span>
-              </div>
-              ${colsHTML}
-            </div>
-          </div>
-          <div class="flex items-center justify-end gap-1.5 text-[10px] text-slate-400">
-            <span>Weniger</span>
-            <span class="w-2.5 h-2.5 rounded-[2px] bg-slate-100 dark:bg-[#1C212D]"></span>
-            <span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-200 dark:bg-emerald-900/60"></span>
-            <span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-400 dark:bg-emerald-700"></span>
-            <span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-500"></span>
-            <span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-700 dark:bg-emerald-400"></span>
-            <span>Intensiv</span>
-          </div>
-        </div>
-      `;
-    }
-
     function renderYearlyOverview() {
       const container = document.getElementById('yearly-stats-container');
       const data = getYearTrainingData();
@@ -1299,7 +1284,7 @@
             <p class="text-xs sm:text-sm text-slate-200 font-medium">Zeitraum: ${formatShortDate(data.startMonday)} – ${formatShortDate(data.endYearDate)} ${data.endYearDate.getFullYear()}</p>
           </div>
 
-          <!-- NEU: Visuelle Diagramme (Wochenverlauf & Disziplin-Verteilung) -->
+          <!-- Visuelle Diagramme (Wochenverlauf & Disziplin-Verteilung) -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4 lg:col-span-2">
               <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
@@ -1328,53 +1313,38 @@
             </div>
           </div>
 
-          <!-- NEU: Aktivitäts-Heatmap & Jahres-Bestwerte -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4 lg:col-span-2">
-              <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
-                <div class="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
-                  <i data-lucide="grid" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Trainings-Heatmap</h4>
-                  <p class="text-[11px] text-slate-400">Tägliche Trainingsintensität &amp; Konstanz im Jahresverlauf</p>
-                </div>
+          <!-- Jahres-Bestwerte -->
+          <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
+            <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+              <div class="w-9 h-9 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
+                <i data-lucide="trophy" class="w-5 h-5"></i>
               </div>
-              ${buildActivityHeatmapHTML(data)}
+              <div>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Jahres-Bestwerte</h4>
+                <p class="text-[11px] text-slate-400">Deine bisherigen Highlights</p>
+              </div>
             </div>
-
-            <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
-              <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
-                <div class="w-9 h-9 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
-                  <i data-lucide="trophy" class="w-5 h-5"></i>
-                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/60 dark:border-white/10 flex items-center justify-between">
                 <div>
-                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">Jahres-Bestwerte</h4>
-                  <p class="text-[11px] text-slate-400">Deine bisherigen Highlights</p>
+                  <span class="block text-[10px] font-bold uppercase text-slate-400">Umfangreichste Woche</span>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">${data.bestWeek ? data.bestWeek.label : '–'}</span>
                 </div>
+                <span class="text-sm font-black text-slate-900 dark:text-white">${data.bestWeek ? formatDuration(data.bestWeek.totalMins) : '0h 00m'}</span>
               </div>
-              <div class="space-y-2.5">
-                <div class="p-3 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/60 dark:border-white/10 flex items-center justify-between">
-                  <div>
-                    <span class="block text-[10px] font-bold uppercase text-slate-400">Umfangreichste Woche</span>
-                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">${data.bestWeek ? data.bestWeek.label : '–'}</span>
-                  </div>
-                  <span class="text-sm font-black text-slate-900 dark:text-white">${data.bestWeek ? formatDuration(data.bestWeek.totalMins) : '0h 00m'}</span>
+              <div class="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/60 dark:border-white/10 flex items-center justify-between">
+                <div class="min-w-0 pr-2">
+                  <span class="block text-[10px] font-bold uppercase text-slate-400">Längste Einheit</span>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate block">${data.longestWorkout ? escapeHTML(data.longestWorkout.title) : '–'}</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/60 dark:border-white/10 flex items-center justify-between">
-                  <div class="min-w-0 pr-2">
-                    <span class="block text-[10px] font-bold uppercase text-slate-400">Längste Einheit</span>
-                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate block">${data.longestWorkout ? escapeHTML(data.longestWorkout.title) : '–'}</span>
-                  </div>
-                  <span class="text-sm font-black text-slate-900 dark:text-white shrink-0">${data.longestWorkout ? formatDuration(data.longestWorkout.durationMinutes) : '0h 00m'}</span>
+                <span class="text-sm font-black text-slate-900 dark:text-white shrink-0">${data.longestWorkout ? formatDuration(data.longestWorkout.durationMinutes) : '0h 00m'}</span>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/60 dark:border-white/10 flex items-center justify-between">
+                <div>
+                  <span class="block text-[10px] font-bold uppercase text-slate-400">Längste Trainingsserie</span>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Tage am Stück</span>
                 </div>
-                <div class="p-3 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/60 dark:border-white/10 flex items-center justify-between">
-                  <div>
-                    <span class="block text-[10px] font-bold uppercase text-slate-400">Längste Trainingsserie</span>
-                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Tage am Stück</span>
-                  </div>
-                  <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">${data.maxStreak} ${data.maxStreak === 1 ? 'Tag' : 'Tage'}</span>
-                </div>
+                <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">${data.maxStreak} ${data.maxStreak === 1 ? 'Tag' : 'Tage'}</span>
               </div>
             </div>
           </div>
@@ -1464,16 +1434,15 @@
 
     function buildForecastTrendChartSVG(data) {
       const metricConfig = {
-        hours: { label: 'Trainingszeit (Std)', color: '#6366F1', unit: 'Std', getVal: w => w.totalMins / 60, goal: parseFloat(yearlyGoals.totalHours) || 0 },
-        swim: { label: 'Schwimmen (km)', color: '#3B82F6', unit: 'km', getVal: w => w.swimDist / 1000, goal: parseFloat(yearlyGoals.swimKm) || 0 },
-        bike: { label: 'Radfahren (km)', color: '#10B981', unit: 'km', getVal: w => w.bikeDist, goal: parseFloat(yearlyGoals.bikeKm) || 0 },
-        run: { label: 'Laufen (km)', color: '#F97316', unit: 'km', getVal: w => w.runDist, goal: parseFloat(yearlyGoals.runKm) || 0 }
+        hours: { label: 'Trainingszeit (Std)', color: '#6366F1', unit: 'Std', getVal: w => w.totalMins / 60 },
+        swim: { label: 'Schwimmen (km)', color: '#3B82F6', unit: 'km', getVal: w => w.swimDist / 1000 },
+        bike: { label: 'Radfahren (km)', color: '#10B981', unit: 'km', getVal: w => w.bikeDist },
+        run: { label: 'Laufen (km)', color: '#F97316', unit: 'km', getVal: w => w.runDist }
       };
 
       const cfg = metricConfig[forecastMetric] || metricConfig.hours;
       const elapsedCount = Math.min(52, Math.max(1, data.elapsedWeeksCount));
 
-      // Kumulative Ist-Werte bis zur aktuellen Woche
       const actualPoints = [];
       let cum = 0;
       for (let i = 0; i < elapsedCount; i++) {
@@ -1483,7 +1452,7 @@
 
       const avgPerWeek = cum / data.activeWeeks;
       const projectedEndVal = avgPerWeek * 52;
-      const maxY = Math.max(10, projectedEndVal, cfg.goal, cum) * 1.1;
+      const maxY = Math.max(10, projectedEndVal, cum) * 1.1;
 
       const W = 640, H = 220, padL = 48, padR = 20, padT = 18, padB = 30;
       const plotW = W - padL - padR;
@@ -1497,7 +1466,6 @@
       const projPathD = `M ${toX(lastActual.week).toFixed(1)} ${toY(lastActual.val).toFixed(1)} L ${toX(52).toFixed(1)} ${toY(projectedEndVal).toFixed(1)}`;
       const areaPathD = `${actualPathD} L ${toX(lastActual.week).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${toX(1).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
 
-      // Y-Achsen-Rasterlinien
       const ySteps = [0, 0.25, 0.5, 0.75, 1];
       const gridLines = ySteps.map(s => {
         const val = maxY * s;
@@ -1508,16 +1476,9 @@
         `;
       }).join('');
 
-      // X-Achsen-Labels
       const xLabels = [1, 13, 26, 39, 52].map(wk => `
         <text x="${toX(wk).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="fill-slate-400 text-[10px] font-semibold">Wo ${wk}</text>
       `).join('');
-
-      // Optionale Ziel-Linie
-      const goalLine = cfg.goal > 0 ? `
-        <line x1="${padL}" y1="${toY(cfg.goal).toFixed(1)}" x2="${W - padR}" y2="${toY(cfg.goal).toFixed(1)}" stroke="#EAB308" stroke-width="1.5" stroke-dasharray="5 4" />
-        <text x="${W - padR}" y="${(toY(cfg.goal) - 5).toFixed(1)}" text-anchor="end" class="fill-amber-500 text-[10px] font-bold">Ziel: ${formatNumberDE(cfg.goal, 0)} ${cfg.unit}</text>
-      ` : '';
 
       return `
         <div class="space-y-4">
@@ -1544,7 +1505,6 @@
             <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[460px] h-auto">
               ${gridLines}
               ${xLabels}
-              ${goalLine}
               <path d="${areaPathD}" fill="${cfg.color}" fill-opacity="0.12" />
               <path d="${actualPathD}" fill="none" stroke="${cfg.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
               <path d="${projPathD}" fill="none" stroke="${cfg.color}" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" />
@@ -1553,101 +1513,6 @@
               <text x="${(toX(52) - 6).toFixed(1)}" y="${Math.max(14, toY(projectedEndVal) - 8).toFixed(1)}" text-anchor="end" fill="${cfg.color}" class="text-[11px] font-extrabold">${formatNumberDE(projectedEndVal, 1)} ${cfg.unit}</text>
             </svg>
           </div>
-        </div>
-      `;
-    }
-
-    function buildYearlyGoalsSectionHTML(data, projValues) {
-      const items = [
-        {
-          key: 'totalHours',
-          label: 'Gesamtzeit',
-          unit: 'Std',
-          placeholder: '400',
-          current: data.totalMins / 60,
-          projected: projValues.projTotalHours,
-          barColor: 'bg-indigo-500',
-          textColor: 'text-indigo-600 dark:text-indigo-400'
-        },
-        {
-          key: 'swimKm',
-          label: 'Schwimmen',
-          unit: 'km',
-          placeholder: '100',
-          current: data.swimDist / 1000,
-          projected: projValues.projSwimKm,
-          barColor: 'bg-swim-500',
-          textColor: 'text-swim-600 dark:text-blue-400'
-        },
-        {
-          key: 'bikeKm',
-          label: 'Radfahren',
-          unit: 'km',
-          placeholder: '5000',
-          current: data.bikeDist,
-          projected: projValues.projBikeKm,
-          barColor: 'bg-bike-500',
-          textColor: 'text-bike-600 dark:text-emerald-400'
-        },
-        {
-          key: 'runKm',
-          label: 'Laufen',
-          unit: 'km',
-          placeholder: '1200',
-          current: data.runDist,
-          projected: projValues.projRunKm,
-          barColor: 'bg-run-500',
-          textColor: 'text-run-600 dark:text-orange-400'
-        }
-      ];
-
-      return `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          ${items.map(it => {
-            const goalNum = parseFloat(yearlyGoals[it.key]);
-            const hasGoal = !isNaN(goalNum) && goalNum > 0;
-            const currentPct = hasGoal ? Math.min(100, Math.round((it.current / goalNum) * 100)) : 0;
-            const projPct = hasGoal ? Math.min(100, Math.round((it.projected / goalNum) * 100)) : 0;
-            const onTrack = hasGoal && it.projected >= goalNum;
-
-            return `
-              <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/70 dark:border-white/10 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold uppercase tracking-wide ${it.textColor}">${it.label}</span>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] text-slate-400">Ziel:</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      value="${escapeHTML(yearlyGoals[it.key] || '')}"
-                      placeholder="${it.placeholder}"
-                      onchange="updateYearlyGoal('${it.key}', this.value)"
-                      class="w-20 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121620] text-xs font-bold text-right text-slate-900 dark:text-white focus:outline-none"
-                    />
-                    <span class="text-[11px] font-semibold text-slate-400">${it.unit}</span>
-                  </div>
-                </div>
-
-                ${hasGoal ? `
-                  <div class="space-y-1.5">
-                    <div class="h-2.5 w-full bg-slate-200/80 dark:bg-[#121620] rounded-full overflow-hidden relative">
-                      <div style="width:${projPct}%" class="h-full ${it.barColor} opacity-30 absolute left-0 top-0 transition-all"></div>
-                      <div style="width:${currentPct}%" class="h-full ${it.barColor} relative rounded-full transition-all"></div>
-                    </div>
-                    <div class="flex items-center justify-between text-[11px]">
-                      <span class="text-slate-500 dark:text-slate-400">Ist: <strong class="text-slate-900 dark:text-white">${formatNumberDE(it.current, 1)} ${it.unit}</strong> (${currentPct}%)</span>
-                      <span class="font-bold ${onTrack ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
-                        ${onTrack ? 'Im Plan' : 'Leicht unter Ziel'} (${formatNumberDE(it.projected, 0)} ${it.unit})
-                      </span>
-                    </div>
-                  </div>
-                ` : `
-                  <p class="text-[11px] text-slate-400">Trage rechts dein Jahresziel in ${it.unit} ein, um deinen Soll/Ist-Fortschritt zu sehen.</p>
-                `}
-              </div>
-            `;
-          }).join('')}
         </div>
       `;
     }
@@ -1691,7 +1556,7 @@
             <p class="text-xs sm:text-sm text-slate-200 font-medium">Hochrechnung für das gesamte Trainingsjahr basierend auf deiner bisherigen Leistung.</p>
           </div>
 
-          <!-- NEU: Kumulativer Jahresverlauf (Ist vs. Hochrechnung) -->
+          <!-- Kumulativer Jahresverlauf (Ist vs. Hochrechnung) -->
           <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
             <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
               <div class="w-9 h-9 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold">
@@ -1703,25 +1568,6 @@
               </div>
             </div>
             ${buildForecastTrendChartSVG(data)}
-          </div>
-
-          <!-- NEU: Optionale Jahresziele & Soll/Ist-Vergleich -->
-          <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
-            <div class="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
-              <div class="w-9 h-9 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
-                <i data-lucide="target" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Persönliche Jahresziele &amp; Zielerreichung</h4>
-                <p class="text-[11px] text-slate-400">Optional eigene Jahresziele festlegen und aktuellen Kurs prüfen</p>
-              </div>
-            </div>
-            ${buildYearlyGoalsSectionHTML(data, {
-              projTotalHours: projTotalMins / 60,
-              projSwimKm: projSwimM / 1000,
-              projBikeKm,
-              projRunKm
-            })}
           </div>
 
           <div class="ios-card p-6 rounded-3xl border border-slate-200/80 dark:border-white/10 space-y-4">
@@ -1772,7 +1618,7 @@
               <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Krafttraining Gesamt</span><span class="text-sm font-extrabold text-strength-600 dark:text-purple-400">${formatDuration(projStrengthMins)}</span></div>
             </div>
 
-            <!-- NEU: Anschauliche Distanz-Vergleiche -->
+            <!-- Anschauliche Distanz-Vergleiche -->
             <div class="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="p-3.5 rounded-2xl bg-swim-50/40 dark:bg-blue-950/20 border border-swim-100/80 dark:border-blue-900/30 flex items-center gap-3">
                 <i data-lucide="waves" class="w-5 h-5 text-swim-500 shrink-0"></i>
@@ -2069,6 +1915,7 @@
       const { week, year } = getISOWeekNumber(currentWeekStart);
       const sunday = addDays(currentWeekStart, 6);
       const weekRangeStr = `${formatShortDate(currentWeekStart)} – ${formatShortDate(sunday)} ${sunday.getFullYear()}`;
+      const selectedWeekType = weekTypes[getCurrentWeekKey()] || '';
       const weekWorkouts = getWorkoutsForCurrentWeek();
 
       let totalMins = 0;
@@ -2095,7 +1942,10 @@
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(16);
-      doc.text(`KW ${week} / ${year} – TrainingsLog`, 105, 11, { align: 'center' });
+      const headerTitle = selectedWeekType
+        ? `KW ${week} / ${year} – ${selectedWeekType}`
+        : `KW ${week} / ${year} – TrainingsLog`;
+      doc.text(headerTitle, 105, 11, { align: 'center' });
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9.5);
       doc.setTextColor(203, 213, 225);
@@ -2236,8 +2086,12 @@
     }
 
     async function exportBackupJSON() {
-      const jsonContent = JSON.stringify(workouts, null, 2);
-      const fileName = `TrainingsLog_Backup_${toISODate(new Date())}.json`;
+      const backupPayload = {
+        workouts,
+        weekTypes
+      };
+      const jsonContent = JSON.stringify(backupPayload, null, 2);
+      const fileName = 'TrainingsLog_Backup.json';
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
@@ -2288,6 +2142,16 @@
           const parsed = JSON.parse(event.target.result);
           if (Array.isArray(parsed)) {
             workouts = parsed;
+            saveData();
+            renderApp();
+            hideModal('modal-import');
+            showToast('Backup erfolgreich importiert');
+          } else if (parsed && Array.isArray(parsed.workouts)) {
+            workouts = parsed.workouts;
+            if (parsed.weekTypes && typeof parsed.weekTypes === 'object') {
+              weekTypes = parsed.weekTypes;
+              saveWeekTypes();
+            }
             saveData();
             renderApp();
             hideModal('modal-import');
@@ -2390,7 +2254,9 @@
         resetPending = false;
         resetBtn.textContent = 'App zurücksetzen';
         workouts = [];
+        weekTypes = {};
         saveData();
+        saveWeekTypes();
         hideModal('modal-import');
         renderApp();
         showToast('App zurückgesetzt');
