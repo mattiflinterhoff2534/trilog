@@ -203,20 +203,16 @@
           </div>
         </div>
 
-        <!-- Auswahl Wochentyp: Belastungswoche / Entlastungswoche / Wettkampfwoche -->
-        <div class="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Wochenfokus:</span>
-          <div class="flex flex-wrap items-center gap-1.5" id="week-type-selector">
-            <button type="button" data-weektype="Belastungswoche" onclick="setWeekType('Belastungswoche')" class="weektype-btn px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
-              Belastungswoche
-            </button>
-            <button type="button" data-weektype="Entlastungswoche" onclick="setWeekType('Entlastungswoche')" class="weektype-btn px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
-              Entlastungswoche
-            </button>
-            <button type="button" data-weektype="Wettkampfwoche" onclick="setWeekType('Wettkampfwoche')" class="weektype-btn px-3 py-1.5 rounded-xl border text-xs font-semibold transition">
-              Wettkampfwoche
-            </button>
-          </div>
+        <!-- Freies Notizfeld zur eigenen Benennung der Woche -->
+        <div class="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-col sm:flex-row sm:items-center gap-2">
+          <label for="week-custom-note" class="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">Wochennotiz:</label>
+          <input
+            type="text"
+            id="week-custom-note"
+            onchange="updateWeekCustomNote(this.value)"
+            placeholder="Woche selbst benennen (z. B. Aufbauwoche, Tapering, Wettkampf...)"
+            class="w-full text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 bg-slate-50 dark:bg-[#1C212D] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white"
+          />
         </div>
       </section>
 
@@ -365,14 +361,18 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Trainingszeit (Dauer)</label>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-3 gap-2.5">
             <div class="relative">
-              <input type="number" id="workout-hours" min="0" max="24" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
-              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">Std</span>
+              <input type="number" id="workout-hours" min="0" max="24" value="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">Std</span>
             </div>
             <div class="relative">
-              <input type="number" id="workout-minutes" min="0" max="59" value="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
-              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">Min</span>
+              <input type="number" id="workout-minutes" min="0" max="59" value="0" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">Min</span>
+            </div>
+            <div class="relative">
+              <input type="number" id="workout-seconds" min="0" max="59" value="0" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#1C212D] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">Sek</span>
             </div>
           </div>
         </div>
@@ -584,11 +584,20 @@
       return date.toLocaleDateString('de-DE', { day: '2-digit', month: 'short' });
     }
 
-    function formatDuration(totalMinutes) {
-      const mins = Math.max(0, Math.round(totalMinutes || 0));
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      return `${h}h ${String(m).padStart(2, '0')}m`;
+    function getWorkoutDurationSeconds(w) {
+      if (!w) return 0;
+      if (w.durationSeconds !== undefined && w.durationSeconds !== null && !isNaN(Number(w.durationSeconds))) {
+        return Math.max(0, Math.round(Number(w.durationSeconds)));
+      }
+      return Math.max(0, Math.round((Number(w.durationMinutes) || 0) * 60));
+    }
+
+    function formatDuration(totalSeconds) {
+      const secsTotal = Math.max(0, Math.round(totalSeconds || 0));
+      const h = Math.floor(secsTotal / 3600);
+      const m = Math.floor((secsTotal % 3600) / 60);
+      const s = secsTotal % 60;
+      return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
     }
 
     function formatNumberDE(num, decimals = 1) {
@@ -596,20 +605,21 @@
       return Number(num).toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     }
 
-    function calculateRunPace(distanceKm, durationMinutes) {
-      if (!distanceKm || distanceKm <= 0 || !durationMinutes || durationMinutes <= 0) return '';
-      const paceDecimal = durationMinutes / distanceKm;
-      const mins = Math.floor(paceDecimal);
-      let secs = Math.round((paceDecimal - mins) * 60);
+    function calculateRunPace(distanceKm, durationSeconds) {
+      if (!distanceKm || distanceKm <= 0 || !durationSeconds || durationSeconds <= 0) return '';
+      const secPerKm = durationSeconds / distanceKm;
+      const mins = Math.floor(secPerKm / 60);
+      const secs = Math.round(secPerKm % 60);
       if (secs === 60) return `${mins + 1}:00`;
       return `${mins}:${String(secs).padStart(2, '0')}`;
     }
 
-    function calculateSwimPace(distanceMeters, durationMinutes) {
-      if (!distanceMeters || distanceMeters <= 0 || !durationMinutes || durationMinutes <= 0) return '– /100m';
-      const secPer100 = (durationMinutes * 60) / (distanceMeters / 100);
+    function calculateSwimPace(distanceMeters, durationSeconds) {
+      if (!distanceMeters || distanceMeters <= 0 || !durationSeconds || durationSeconds <= 0) return '– /100m';
+      const secPer100 = durationSeconds / (distanceMeters / 100);
       const mins = Math.floor(secPer100 / 60);
       const secs = Math.round(secPer100 % 60);
+      if (secs === 60) return `${mins + 1}:00 /100m`;
       return `${mins}:${String(secs).padStart(2, '0')} /100m`;
     }
 
@@ -649,16 +659,16 @@
       return toISODate(currentWeekStart);
     }
 
-    function setWeekType(type) {
+    function updateWeekCustomNote(val) {
       const key = getCurrentWeekKey();
-      if (weekTypes[key] === type) {
-        delete weekTypes[key];
+      const trimmed = (val || '').trim();
+      if (trimmed) {
+        weekTypes[key] = trimmed;
       } else {
-        weekTypes[key] = type;
+        delete weekTypes[key];
       }
       saveWeekTypes();
-      renderWeekHeader();
-      showToast(weekTypes[key] ? `${type} ausgewählt` : 'Wochenfokus entfernt');
+      showToast(trimmed ? 'Wochennotiz gespeichert' : 'Wochennotiz entfernt');
     }
 
     function setForecastMetric(metric) {
@@ -714,67 +724,62 @@
       const badge = document.getElementById('current-week-badge');
       if (badge) badge.classList.toggle('hidden', !isCurrentWeek);
 
-      const selectedType = weekTypes[getCurrentWeekKey()] || '';
-      document.querySelectorAll('.weektype-btn').forEach(btn => {
-        const isSel = btn.dataset.weektype === selectedType;
-        btn.className = `weektype-btn px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
-          isSel
-            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-2xs'
-            : 'bg-slate-50 dark:bg-[#1C212D] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-[#252C3D]'
-        }`;
-      });
+      const noteInput = document.getElementById('week-custom-note');
+      if (noteInput) {
+        noteInput.value = weekTypes[getCurrentWeekKey()] || '';
+      }
     }
 
     function renderDashboard() {
       const weekWorkouts = getWorkoutsForCurrentWeek().filter(w => !w.isDayNote);
-      let totalMins = 0;
+      let totalSecs = 0;
       const stats = {
-        swim: { mins: 0, dist: 0, count: 0 },
-        bike: { mins: 0, dist: 0, count: 0 },
-        run: { mins: 0, dist: 0, count: 0 },
-        strength: { mins: 0, count: 0 }
+        swim: { secs: 0, dist: 0, count: 0 },
+        bike: { secs: 0, dist: 0, count: 0 },
+        run: { secs: 0, dist: 0, count: 0 },
+        strength: { secs: 0, count: 0 }
       };
 
       weekWorkouts.forEach(w => {
-        const mins = Number(w.durationMinutes) || 0;
-        totalMins += mins;
+        const secs = getWorkoutDurationSeconds(w);
+        totalSecs += secs;
         if (stats[w.sport]) {
-          stats[w.sport].mins += mins;
+          stats[w.sport].secs += secs;
           stats[w.sport].count += 1;
           if (w.distance) stats[w.sport].dist += Number(w.distance) || 0;
         }
       });
 
-      document.getElementById('dash-total-time').textContent = formatDuration(totalMins);
+      document.getElementById('dash-total-time').textContent = formatDuration(totalSecs);
       document.getElementById('dash-total-sessions').textContent = `${weekWorkouts.length} ${weekWorkouts.length === 1 ? 'Einheit' : 'Einheiten'}`;
 
       document.getElementById('dash-swim-dist').textContent = `${Math.round(stats.swim.dist).toLocaleString('de-DE')} m`;
-      document.getElementById('dash-swim-time').textContent = formatDuration(stats.swim.mins);
+      document.getElementById('dash-swim-time').textContent = formatDuration(stats.swim.secs);
 
       document.getElementById('dash-bike-dist').textContent = `${formatNumberDE(stats.bike.dist, 1)} km`;
-      document.getElementById('dash-bike-time').textContent = formatDuration(stats.bike.mins);
+      document.getElementById('dash-bike-time').textContent = formatDuration(stats.bike.secs);
 
       document.getElementById('dash-run-dist').textContent = `${formatNumberDE(stats.run.dist, 1)} km`;
-      document.getElementById('dash-run-time').textContent = formatDuration(stats.run.mins);
+      document.getElementById('dash-run-time').textContent = formatDuration(stats.run.secs);
 
-      document.getElementById('dash-strength-time').textContent = formatDuration(stats.strength.mins);
+      document.getElementById('dash-strength-time').textContent = formatDuration(stats.strength.secs);
       document.getElementById('dash-strength-sessions').textContent = `${stats.strength.count} ${stats.strength.count === 1 ? 'Einheit' : 'Einheiten'}`;
 
       const bar = document.getElementById('dash-distribution-bar');
       const distLabel = document.getElementById('dash-distribution-label');
       bar.innerHTML = '';
 
-      if (totalMins === 0) {
+      if (totalSecs === 0) {
         distLabel.textContent = '0%';
       } else {
         const order = ['swim', 'bike', 'run', 'strength'];
         const parts = [];
         order.forEach(sport => {
-          const pct = Math.round((stats[sport].mins / totalMins) * 100);
+          const pct = Math.round((stats[sport].secs / totalSecs) * 100);
           if (pct > 0) {
             const seg = document.createElement('div');
             seg.className = `${SPORT_META[sport].barColor} h-full transition-all duration-300`;
-            seg.style.width = `${(stats[sport].mins / totalMins) * 100}%`;
+            seg.style.width = `${(stats[sport].secs / totalSecs) * 100}%`;
             bar.appendChild(seg);
             parts.push(`${SPORT_META[sport].label.slice(0, 3)} ${pct}%`);
           }
@@ -794,7 +799,7 @@
         const isToday = dayISO === todayISO;
         const dayWorkouts = workouts.filter(w => !w.isDayNote && w.date === dayISO);
         const dayNoteObj = workouts.find(w => w.isDayNote && w.date === dayISO);
-        const dayTotalMins = dayWorkouts.reduce((acc, w) => acc + (Number(w.durationMinutes) || 0), 0);
+        const dayTotalSecs = dayWorkouts.reduce((acc, w) => acc + getWorkoutDurationSeconds(w), 0);
 
         const dayCard = document.createElement('article');
         dayCard.className = `ios-card p-4 flex flex-col justify-between gap-3 ${isToday ? 'ring-2 ring-slate-900 dark:ring-white' : ''}`;
@@ -810,7 +815,7 @@
                 ${isToday ? '<span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900">Heute</span>' : ''}
               </div>
               <div class="flex items-center gap-2">
-                ${dayTotalMins > 0 ? `<span class="text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#1C212D] px-2.5 py-1 rounded-lg">${formatDuration(dayTotalMins)}</span>` : ''}
+                ${dayTotalSecs > 0 ? `<span class="text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[#1C212D] px-2.5 py-1 rounded-lg">${formatDuration(dayTotalSecs)}</span>` : ''}
                 <button type="button" onclick="openAddModalForDate('${dayISO}')" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1C212D] transition" title="Einheit hinzufügen">
                   <i data-lucide="plus" class="w-4 h-4"></i>
                 </button>
@@ -844,14 +849,15 @@
 
     function renderWorkoutCardHTML(w) {
       const meta = SPORT_META[w.sport] || SPORT_META.run;
-      const metrics = [{ label: 'Zeit', value: formatDuration(w.durationMinutes) }];
+      const durSecs = getWorkoutDurationSeconds(w);
+      const metrics = [{ label: 'Zeit', value: formatDuration(durSecs) }];
 
       if (w.sport === 'swim') {
         if (w.distance) metrics.push({ label: 'Distanz', value: `${Math.round(w.distance).toLocaleString('de-DE')} m` });
-        if (w.distance && w.durationMinutes) metrics.push({ label: 'Pace', value: calculateSwimPace(w.distance, w.durationMinutes) });
+        if (w.distance && durSecs) metrics.push({ label: 'Pace', value: calculateSwimPace(w.distance, durSecs) });
       } else if (w.sport === 'run') {
         if (w.distance) metrics.push({ label: 'Distanz', value: `${formatNumberDE(w.distance, 2)} km` });
-        const paceVal = w.pace || calculateRunPace(w.distance, w.durationMinutes);
+        const paceVal = w.pace || calculateRunPace(w.distance, durSecs);
         if (paceVal) metrics.push({ label: 'Pace', value: `${paceVal} /km` });
         if (w.heartRate) metrics.push({ label: 'ø Herzfrequenz', value: `${w.heartRate} bpm` });
       } else if (w.sport === 'bike') {
@@ -923,16 +929,17 @@
     function recalculateLivePaces() {
       const hours = parseInt(document.getElementById('workout-hours').value, 10) || 0;
       const mins = parseInt(document.getElementById('workout-minutes').value, 10) || 0;
-      const totalMins = hours * 60 + mins;
+      const secs = parseInt(document.getElementById('workout-seconds').value, 10) || 0;
+      const totalSecs = hours * 3600 + mins * 60 + secs;
 
       const swimDist = parseFloat(document.getElementById('swim-distance').value) || 0;
       const preview = document.getElementById('swim-pace-preview');
-      if (preview) preview.textContent = calculateSwimPace(swimDist, totalMins);
+      if (preview) preview.textContent = calculateSwimPace(swimDist, totalSecs);
 
       const runDist = parseFloat(document.getElementById('run-distance').value) || 0;
       const runPaceInput = document.getElementById('run-pace');
-      if (runDist > 0 && totalMins > 0 && runPaceInput) {
-        runPaceInput.value = calculateRunPace(runDist, totalMins);
+      if (runDist > 0 && totalSecs > 0 && runPaceInput) {
+        runPaceInput.value = calculateRunPace(runDist, totalSecs);
       }
     }
 
@@ -943,6 +950,7 @@
       document.getElementById('workout-date').value = isoDate || toISODate(TODAY_REF);
       document.getElementById('workout-hours').value = '1';
       document.getElementById('workout-minutes').value = '0';
+      document.getElementById('workout-seconds').value = '0';
       document.getElementById('btn-delete-workout').classList.add('hidden');
       selectSportTab('run');
       showModal('modal-workout');
@@ -956,9 +964,10 @@
       document.getElementById('workout-date').value = w.date;
       document.getElementById('workout-title').value = w.title;
 
-      const totalMins = Number(w.durationMinutes) || 0;
-      document.getElementById('workout-hours').value = Math.floor(totalMins / 60);
-      document.getElementById('workout-minutes').value = totalMins % 60;
+      const totalSecs = getWorkoutDurationSeconds(w);
+      document.getElementById('workout-hours').value = Math.floor(totalSecs / 3600);
+      document.getElementById('workout-minutes').value = Math.floor((totalSecs % 3600) / 60);
+      document.getElementById('workout-seconds').value = totalSecs % 60;
       document.getElementById('workout-notes').value = w.notes || '';
 
       document.getElementById('swim-distance').value = w.sport === 'swim' ? (w.distance || '') : '';
@@ -983,18 +992,20 @@
       const title = document.getElementById('workout-title').value.trim();
       const hours = parseInt(document.getElementById('workout-hours').value, 10) || 0;
       const minutes = parseInt(document.getElementById('workout-minutes').value, 10) || 0;
-      const durationMinutes = hours * 60 + minutes;
+      const seconds = parseInt(document.getElementById('workout-seconds').value, 10) || 0;
+      const durationSeconds = hours * 3600 + minutes * 60 + seconds;
+      const durationMinutes = Number((durationSeconds / 60).toFixed(2));
       const notes = document.getElementById('workout-notes').value.trim();
 
-      if (durationMinutes <= 0) { showToast('Bitte gültige Zeit eingeben'); return; }
+      if (durationSeconds <= 0) { showToast('Bitte gültige Zeit eingeben'); return; }
 
-      const payload = { id: id || `w-${Date.now()}`, date, sport, title, durationMinutes, notes };
+      const payload = { id: id || `w-${Date.now()}`, date, sport, title, durationSeconds, durationMinutes, notes };
 
       if (sport === 'swim') {
         payload.distance = parseFloat(document.getElementById('swim-distance').value) || 0;
       } else if (sport === 'run') {
         payload.distance = parseFloat(document.getElementById('run-distance').value) || 0;
-        payload.pace = document.getElementById('run-pace').value.trim() || calculateRunPace(payload.distance, durationMinutes);
+        payload.pace = document.getElementById('run-pace').value.trim() || calculateRunPace(payload.distance, durationSeconds);
         const hr = parseInt(document.getElementById('run-hr').value, 10);
         if (!isNaN(hr)) payload.heartRate = hr;
       } else if (sport === 'bike') {
@@ -1053,8 +1064,8 @@
       const activeWeeks = Math.min(52, Math.max(1, diffDays / 7));
       const elapsedWeeksCount = Math.min(52, Math.max(1, Math.ceil(diffDays / 7)));
 
-      let totalMins = 0, swimDist = 0, bikeDist = 0, runDist = 0, strengthMins = 0, totalSessions = yearWorkouts.length;
-      let swimMins = 0, bikeMins = 0, runMins = 0, bikeElev = 0;
+      let totalSecs = 0, swimDist = 0, bikeDist = 0, runDist = 0, strengthSecs = 0, totalSessions = yearWorkouts.length;
+      let swimSecs = 0, bikeSecs = 0, runSecs = 0, bikeElev = 0;
 
       const weeklySeries = Array.from({ length: 52 }, (_, idx) => {
         const wStart = addDays(startMonday, idx * 7);
@@ -1064,53 +1075,53 @@
           kw: week,
           startISO: toISODate(wStart),
           label: `KW ${week}`,
-          swimMins: 0,
-          bikeMins: 0,
-          runMins: 0,
-          strengthMins: 0,
-          totalMins: 0,
+          swimSecs: 0,
+          bikeSecs: 0,
+          runSecs: 0,
+          strengthSecs: 0,
+          totalSecs: 0,
           swimDist: 0,
           bikeDist: 0,
           runDist: 0
         };
       });
 
-      const dailyMinsMap = {};
+      const dailySecsMap = {};
       let longestWorkout = null;
 
       yearWorkouts.forEach(w => {
-        const m = Number(w.durationMinutes) || 0;
+        const s = getWorkoutDurationSeconds(w);
         const dist = Number(w.distance) || 0;
-        totalMins += m;
-        if (w.sport === 'swim') { swimDist += dist; swimMins += m; }
-        if (w.sport === 'bike') { bikeDist += dist; bikeMins += m; bikeElev += Number(w.elevation) || 0; }
-        if (w.sport === 'run') { runDist += dist; runMins += m; }
-        if (w.sport === 'strength') { strengthMins += m; }
+        totalSecs += s;
+        if (w.sport === 'swim') { swimDist += dist; swimSecs += s; }
+        if (w.sport === 'bike') { bikeDist += dist; bikeSecs += s; bikeElev += Number(w.elevation) || 0; }
+        if (w.sport === 'run') { runDist += dist; runSecs += s; }
+        if (w.sport === 'strength') { strengthSecs += s; }
 
-        if (!longestWorkout || m > (Number(longestWorkout.durationMinutes) || 0)) {
+        if (!longestWorkout || s > getWorkoutDurationSeconds(longestWorkout)) {
           longestWorkout = w;
         }
 
-        dailyMinsMap[w.date] = (dailyMinsMap[w.date] || 0) + m;
+        dailySecsMap[w.date] = (dailySecsMap[w.date] || 0) + s;
 
         const wDate = new Date(w.date + 'T00:00:00');
         const weekIdx = Math.floor((wDate - startMonday) / (7 * 86400000));
         if (weekIdx >= 0 && weekIdx < 52) {
           const b = weeklySeries[weekIdx];
-          b.totalMins += m;
-          if (w.sport === 'swim') { b.swimMins += m; b.swimDist += dist; }
-          if (w.sport === 'bike') { b.bikeMins += m; b.bikeDist += dist; }
-          if (w.sport === 'run') { b.runMins += m; b.runDist += dist; }
-          if (w.sport === 'strength') { b.strengthMins += m; }
+          b.totalSecs += s;
+          if (w.sport === 'swim') { b.swimSecs += s; b.swimDist += dist; }
+          if (w.sport === 'bike') { b.bikeSecs += s; b.bikeDist += dist; }
+          if (w.sport === 'run') { b.runSecs += s; b.runDist += dist; }
+          if (w.sport === 'strength') { b.strengthSecs += s; }
         }
       });
 
       let bestWeek = weeklySeries[0];
       weeklySeries.forEach(b => {
-        if (b.totalMins > bestWeek.totalMins) bestWeek = b;
+        if (b.totalSecs > bestWeek.totalSecs) bestWeek = b;
       });
 
-      const sortedActiveDates = Object.keys(dailyMinsMap).sort();
+      const sortedActiveDates = Object.keys(dailySecsMap).sort();
       let maxStreak = 0, curStreak = 0, prevTime = null;
       sortedActiveDates.forEach(iso => {
         const t = new Date(iso + 'T00:00:00').getTime();
@@ -1132,11 +1143,11 @@
         endYearDate,
         activeWeeks,
         elapsedWeeksCount,
-        totalMins,
-        swimMins,
-        bikeMins,
-        runMins,
-        strengthMins,
+        totalSecs,
+        swimSecs,
+        bikeSecs,
+        runSecs,
+        strengthSecs,
         swimDist,
         bikeDist,
         runDist,
@@ -1152,12 +1163,12 @@
     }
 
     function buildDonutChartSVG(data) {
-      const total = data.totalMins || 1;
+      const total = data.totalSecs || 1;
       const segments = [
-        { key: 'swim', label: 'Schwimmen', mins: data.swimMins, color: '#3B82F6' },
-        { key: 'bike', label: 'Radfahren', mins: data.bikeMins, color: '#10B981' },
-        { key: 'run', label: 'Laufen', mins: data.runMins, color: '#F97316' },
-        { key: 'strength', label: 'Kraft', mins: data.strengthMins, color: '#8B5CF6' }
+        { key: 'swim', label: 'Schwimmen', secs: data.swimSecs, color: '#3B82F6' },
+        { key: 'bike', label: 'Radfahren', secs: data.bikeSecs, color: '#10B981' },
+        { key: 'run', label: 'Laufen', secs: data.runSecs, color: '#F97316' },
+        { key: 'strength', label: 'Kraft', secs: data.strengthSecs, color: '#8B5CF6' }
       ];
 
       const radius = 52;
@@ -1165,10 +1176,10 @@
       let offset = 0;
 
       const circles = segments.map(seg => {
-        const fraction = seg.mins / total;
+        const fraction = seg.secs / total;
         const dash = fraction * circumference;
         const gap = circumference - dash;
-        const el = seg.mins > 0
+        const el = seg.secs > 0
           ? `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="${seg.color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" class="transition-all duration-500" />`
           : '';
         offset += dash;
@@ -1176,7 +1187,7 @@
       }).join('');
 
       const legend = segments.map(seg => {
-        const pct = data.totalMins > 0 ? Math.round((seg.mins / data.totalMins) * 100) : 0;
+        const pct = data.totalSecs > 0 ? Math.round((seg.secs / data.totalSecs) * 100) : 0;
         return `
           <div class="flex items-center justify-between text-xs py-1">
             <div class="flex items-center gap-2">
@@ -1184,7 +1195,7 @@
               <span class="font-semibold text-slate-700 dark:text-slate-200">${seg.label}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-slate-400">${formatDuration(seg.mins)}</span>
+              <span class="text-slate-400">${formatDuration(seg.secs)}</span>
               <span class="font-bold text-slate-900 dark:text-white w-9 text-right">${pct}%</span>
             </div>
           </div>
@@ -1200,7 +1211,7 @@
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gesamt</span>
-              <span class="text-sm font-black text-slate-900 dark:text-white">${Math.round(data.totalMins / 60)} Std</span>
+              <span class="text-sm font-black text-slate-900 dark:text-white">${Math.round(data.totalSecs / 3600)} Std</span>
             </div>
           </div>
           <div class="flex-1 w-full divide-y divide-slate-100 dark:divide-white/5">
@@ -1212,23 +1223,23 @@
 
     function buildWeeklyStackedChartHTML(data) {
       const visibleWeeks = data.weeklySeries.slice(0, Math.max(data.elapsedWeeksCount, 12));
-      const maxWeekMins = Math.max(60, ...visibleWeeks.map(w => w.totalMins));
+      const maxWeekSecs = Math.max(3600, ...visibleWeeks.map(w => w.totalSecs));
 
       const bars = visibleWeeks.map(w => {
-        const swimPct = (w.swimMins / maxWeekMins) * 100;
-        const bikePct = (w.bikeMins / maxWeekMins) * 100;
-        const runPct = (w.runMins / maxWeekMins) * 100;
-        const strPct = (w.strengthMins / maxWeekMins) * 100;
+        const swimPct = (w.swimSecs / maxWeekSecs) * 100;
+        const bikePct = (w.bikeSecs / maxWeekSecs) * 100;
+        const runPct = (w.runSecs / maxWeekSecs) * 100;
+        const strPct = (w.strengthSecs / maxWeekSecs) * 100;
         const isCurrent = w.startISO === toISODate(getMondayOfWeek(TODAY_REF));
 
         return `
-          <div class="flex flex-col items-center gap-1.5 min-w-[22px] flex-1 group" title="${w.label}: ${formatDuration(w.totalMins)} (Schwimmen ${Math.round(w.swimDist)}m · Rad ${formatNumberDE(w.bikeDist,1)}km · Lauf ${formatNumberDE(w.runDist,1)}km)">
-            <span class="text-[9px] font-bold text-slate-400 opacity-0 group-hover:opacity-100 transition">${w.totalMins > 0 ? Math.round(w.totalMins / 60) + 'h' : ''}</span>
+          <div class="flex flex-col items-center gap-1.5 min-w-[22px] flex-1 group" title="${w.label}: ${formatDuration(w.totalSecs)} (Schwimmen ${Math.round(w.swimDist)}m · Rad ${formatNumberDE(w.bikeDist,1)}km · Lauf ${formatNumberDE(w.runDist,1)}km)">
+            <span class="text-[9px] font-bold text-slate-400 opacity-0 group-hover:opacity-100 transition">${w.totalSecs > 0 ? Math.round(w.totalSecs / 3600) + 'h' : ''}</span>
             <div class="w-full max-w-[20px] h-36 bg-slate-100/80 dark:bg-[#1C212D] rounded-lg overflow-hidden flex flex-col-reverse justify-start p-0.5 ${isCurrent ? 'ring-2 ring-slate-900 dark:ring-white' : ''}">
-              ${w.swimMins > 0 ? `<div style="height:${swimPct}%" class="w-full bg-swim-500 rounded-t-[2px]"></div>` : ''}
-              ${w.bikeMins > 0 ? `<div style="height:${bikePct}%" class="w-full bg-bike-500"></div>` : ''}
-              ${w.runMins > 0 ? `<div style="height:${runPct}%" class="w-full bg-run-500"></div>` : ''}
-              ${w.strengthMins > 0 ? `<div style="height:${strPct}%" class="w-full bg-strength-500 rounded-b-[2px]"></div>` : ''}
+              ${w.swimSecs > 0 ? `<div style="height:${swimPct}%" class="w-full bg-swim-500 rounded-t-[2px]"></div>` : ''}
+              ${w.bikeSecs > 0 ? `<div style="height:${bikePct}%" class="w-full bg-bike-500"></div>` : ''}
+              ${w.runSecs > 0 ? `<div style="height:${runPct}%" class="w-full bg-run-500"></div>` : ''}
+              ${w.strengthSecs > 0 ? `<div style="height:${strPct}%" class="w-full bg-strength-500 rounded-b-[2px]"></div>` : ''}
             </div>
             <span class="text-[9px] font-semibold ${isCurrent ? 'text-slate-900 dark:text-white font-extrabold' : 'text-slate-400'}">${w.kw}</span>
           </div>
@@ -1244,7 +1255,7 @@
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-run-500"></span>Lauf</span>
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-strength-500"></span>Kraft</span>
             </div>
-            <span class="text-[11px] text-slate-400">Spitze: ${formatDuration(maxWeekMins)} / KW</span>
+            <span class="text-[11px] text-slate-400">Spitze: ${formatDuration(maxWeekSecs)} / KW</span>
           </div>
           <div class="overflow-x-auto pb-1">
             <div class="flex items-end gap-1.5 min-w-[420px] pt-2">
@@ -1266,7 +1277,7 @@
         return;
       }
 
-      const wAvgMins = data.totalMins / data.activeWeeks;
+      const wAvgSecs = data.totalSecs / data.activeWeeks;
       const wAvgSwimM = data.swimDist / data.activeWeeks;
       const wAvgBikeKm = data.bikeDist / data.activeWeeks;
       const wAvgRunKm = data.runDist / data.activeWeeks;
@@ -1330,14 +1341,14 @@
                   <span class="block text-[10px] font-bold uppercase text-slate-400">Umfangreichste Woche</span>
                   <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">${data.bestWeek ? data.bestWeek.label : '–'}</span>
                 </div>
-                <span class="text-sm font-black text-slate-900 dark:text-white">${data.bestWeek ? formatDuration(data.bestWeek.totalMins) : '0h 00m'}</span>
+                <span class="text-sm font-black text-slate-900 dark:text-white">${data.bestWeek ? formatDuration(data.bestWeek.totalSecs) : '0h 00m 00s'}</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/60 dark:border-white/10 flex items-center justify-between">
                 <div class="min-w-0 pr-2">
                   <span class="block text-[10px] font-bold uppercase text-slate-400">Längste Einheit</span>
                   <span class="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate block">${data.longestWorkout ? escapeHTML(data.longestWorkout.title) : '–'}</span>
                 </div>
-                <span class="text-sm font-black text-slate-900 dark:text-white shrink-0">${data.longestWorkout ? formatDuration(data.longestWorkout.durationMinutes) : '0h 00m'}</span>
+                <span class="text-sm font-black text-slate-900 dark:text-white shrink-0">${data.longestWorkout ? formatDuration(getWorkoutDurationSeconds(data.longestWorkout)) : '0h 00m 00s'}</span>
               </div>
               <div class="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-[#1C212D]/70 border border-slate-200/60 dark:border-white/10 flex items-center justify-between">
                 <div>
@@ -1363,7 +1374,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
                   <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Trainingszeit / Wo.</span>
-                  <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2">${formatDuration(wAvgMins)}</p>
+                  <p class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-2">${formatDuration(wAvgSecs)}</p>
                 </div>
                 <div class="ios-card p-4 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 flex flex-col justify-between">
                   <span class="text-[11px] font-bold text-swim-700 dark:text-blue-300 uppercase tracking-wide">Schwimmen / Wo.</span>
@@ -1412,7 +1423,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Gesamtzeit</span>
-                <p class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-2">${formatDuration(data.totalMins)}</p>
+                <p class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-2">${formatDuration(data.totalSecs)}</p>
               </div>
               <div class="ios-card p-4 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 flex flex-col justify-between">
                 <span class="text-[11px] font-bold text-swim-700 dark:text-blue-300 uppercase tracking-wide">Schwimmen</span>
@@ -1434,7 +1445,7 @@
 
     function buildForecastTrendChartSVG(data) {
       const metricConfig = {
-        hours: { label: 'Trainingszeit (Std)', color: '#6366F1', unit: 'Std', getVal: w => w.totalMins / 60 },
+        hours: { label: 'Trainingszeit (Std)', color: '#6366F1', unit: 'Std', getVal: w => w.totalSecs / 3600 },
         swim: { label: 'Schwimmen (km)', color: '#3B82F6', unit: 'km', getVal: w => w.swimDist / 1000 },
         bike: { label: 'Radfahren (km)', color: '#10B981', unit: 'km', getVal: w => w.bikeDist },
         run: { label: 'Laufen (km)', color: '#F97316', unit: 'km', getVal: w => w.runDist }
@@ -1528,17 +1539,17 @@
         return;
       }
 
-      const wAvgMins = data.totalMins / data.activeWeeks;
+      const wAvgSecs = data.totalSecs / data.activeWeeks;
       const wAvgSwimM = data.swimDist / data.activeWeeks;
       const wAvgBikeKm = data.bikeDist / data.activeWeeks;
       const wAvgRunKm = data.runDist / data.activeWeeks;
-      const wAvgStrengthMins = data.strengthMins / data.activeWeeks;
+      const wAvgStrengthSecs = data.strengthSecs / data.activeWeeks;
 
-      const projTotalMins = wAvgMins * 52;
+      const projTotalSecs = wAvgSecs * 52;
       const projSwimM = wAvgSwimM * 52;
       const projBikeKm = wAvgBikeKm * 52;
       const projRunKm = wAvgRunKm * 52;
-      const projStrengthMins = wAvgStrengthMins * 52;
+      const projStrengthSecs = wAvgStrengthSecs * 52;
 
       const ironmanSwimCount = (projSwimM / 3800).toFixed(1).replace('.', ',');
       const ironmanBikeCount = (projBikeKm / 180).toFixed(1).replace('.', ',');
@@ -1583,7 +1594,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div class="ios-card p-4 rounded-2xl bg-slate-50/60 dark:bg-[#1C212D]/60 border border-slate-200/60 dark:border-white/10 flex flex-col justify-between">
                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Zeit / Woche</span>
-                <p class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-2">${formatDuration(wAvgMins)}</p>
+                <p class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-2">${formatDuration(wAvgSecs)}</p>
               </div>
               <div class="ios-card p-4 rounded-2xl bg-swim-50/50 dark:bg-blue-950/20 border border-swim-100 dark:border-blue-900/30 flex flex-col justify-between">
                 <span class="text-[11px] font-bold text-swim-700 dark:text-blue-300 uppercase tracking-wide">Schwimmen / Woche</span>
@@ -1611,11 +1622,11 @@
               </div>
             </div>
             <div class="space-y-2.5">
-              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Gesamte Trainingszeit (prognostiziert)</span><span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatDuration(projTotalMins)}</span></div>
+              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Gesamte Trainingszeit (prognostiziert)</span><span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatDuration(projTotalSecs)}</span></div>
               <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Schwimmen Gesamt</span><span class="text-sm font-extrabold text-swim-600 dark:text-blue-400">${Math.round(projSwimM).toLocaleString('de-DE')} m</span></div>
               <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Radfahren Gesamt</span><span class="text-sm font-extrabold text-bike-600 dark:text-emerald-400">${formatNumberDE(projBikeKm, 1)} km</span></div>
               <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Laufen Gesamt</span><span class="text-sm font-extrabold text-run-600 dark:text-orange-400">${formatNumberDE(projRunKm, 1)} km</span></div>
-              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Krafttraining Gesamt</span><span class="text-sm font-extrabold text-strength-600 dark:text-purple-400">${formatDuration(projStrengthMins)}</span></div>
+              <div class="flex justify-between items-center p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1C212D] border border-slate-100 dark:border-white/5"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Krafttraining Gesamt</span><span class="text-sm font-extrabold text-strength-600 dark:text-purple-400">${formatDuration(projStrengthSecs)}</span></div>
             </div>
 
             <!-- Anschauliche Distanz-Vergleiche -->
@@ -1710,17 +1721,26 @@
         const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : toISODate(TODAY_REF);
         const title = rawTitle ? rawTitle : SPORT_META[sport].label;
 
-        let durationMins = 30;
+        let durationSecs = 1800;
         if (cTime >= 0 && cols[cTime]) {
-          const p = cols[cTime].split(':').map(Number);
-          if (p.length === 3) durationMins = Math.round(p[0] * 60 + p[1] + p[2] / 60);
-          else if (p.length === 2) durationMins = Math.round(p[0] + p[1] / 60);
+          const p = cols[cTime].split(':').map(val => parseFloat(val.replace(',', '.')));
+          if (p.length === 3 && !p.some(isNaN)) durationSecs = Math.round(p[0] * 3600 + p[1] * 60 + p[2]);
+          else if (p.length === 2 && !p.some(isNaN)) durationSecs = Math.round(p[0] * 60 + p[1]);
         }
 
         const rawDist = cDist >= 0 ? parseFloat(cols[cDist].replace(',', '.')) : 0;
         const distance = sport === 'swim' && rawDist < 100 ? rawDist * 1000 : (isNaN(rawDist) ? 0 : rawDist);
 
-        const item = { id: `csv-${Date.now()}-${r}`, date: isoDate, sport, title, durationMinutes: durationMins, distance, source: 'import' };
+        const item = {
+          id: `csv-${Date.now()}-${r}`,
+          date: isoDate,
+          sport,
+          title,
+          durationSeconds: durationSecs,
+          durationMinutes: Number((durationSecs / 60).toFixed(2)),
+          distance,
+          source: 'import'
+        };
         if (cHr >= 0 && cols[cHr]) {
           const hr = parseInt(cols[cHr], 10);
           if (!isNaN(hr) && hr > 0) item.heartRate = hr;
@@ -1773,11 +1793,12 @@
           .filter(v => !isNaN(v) && v > 0);
         const avgHr = hrValues.length > 0 ? Math.round(hrValues.reduce((a, b) => a + b, 0) / hrValues.length) : undefined;
 
-        const durationMinutes = Math.max(1, Math.round(totalSec / 60));
+        const durationSeconds = Math.max(1, Math.round(totalSec));
+        const durationMinutes = Number((durationSeconds / 60).toFixed(2));
         const distance = sport === 'swim' ? Math.round(totalMeters) : Number((totalMeters / 1000).toFixed(2));
         const title = (notesEl && notesEl.textContent.trim()) || fileName.replace(/\.[^/.]+$/, '') || SPORT_META[sport].label;
 
-        const item = { id: `tcx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, date: isoDate, sport, title, durationMinutes, distance, source: 'import' };
+        const item = { id: `tcx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, date: isoDate, sport, title, durationSeconds, durationMinutes, distance, source: 'import' };
         if (avgHr) item.heartRate = avgHr;
         return item;
       }
@@ -1810,12 +1831,12 @@
           if (!isNaN(ele1) && !isNaN(ele2) && ele2 > ele1) elevGain += (ele2 - ele1);
         }
 
-        let durationMinutes = 60;
+        let durationSeconds = 3600;
         if (pts.length >= 2) {
           const tStart = Date.parse(pts[0].querySelector('time')?.textContent || '');
           const tEnd = Date.parse(pts[pts.length - 1].querySelector('time')?.textContent || '');
           if (!isNaN(tStart) && !isNaN(tEnd) && tEnd > tStart) {
-            durationMinutes = Math.max(1, Math.round((tEnd - tStart) / 60000));
+            durationSeconds = Math.max(1, Math.round((tEnd - tStart) / 1000));
           }
         }
 
@@ -1825,7 +1846,8 @@
           date: isoDate,
           sport,
           title: nameText.trim() || fileName.replace(/\.[^/.]+$/, '') || SPORT_META[sport].label,
-          durationMinutes,
+          durationSeconds,
+          durationMinutes: Number((durationSeconds / 60).toFixed(2)),
           distance,
           source: 'import'
         };
@@ -1839,6 +1861,7 @@
         date: toISODate(currentWeekStart),
         sport: fallbackSport,
         title: fileName.replace(/\.[^/.]+$/, ''),
+        durationSeconds: 3600,
         durationMinutes: 60,
         distance: 0,
         source: 'import'
@@ -1918,22 +1941,22 @@
       const selectedWeekType = weekTypes[getCurrentWeekKey()] || '';
       const weekWorkouts = getWorkoutsForCurrentWeek();
 
-      let totalMins = 0;
-      let sMins = 0, sDist = 0;
-      let bMins = 0, bDist = 0;
-      let rMins = 0, rDist = 0;
-      let stMins = 0;
+      let totalSecs = 0;
+      let sSecs = 0, sDist = 0;
+      let bSecs = 0, bDist = 0;
+      let rSecs = 0, rDist = 0;
+      let stSecs = 0;
       let sessionCount = 0;
 
       weekWorkouts.forEach(w => {
         if (!w.isDayNote) {
           sessionCount++;
-          const m = Number(w.durationMinutes) || 0;
-          totalMins += m;
-          if (w.sport === 'swim') { sMins += m; sDist += Number(w.distance) || 0; }
-          if (w.sport === 'bike') { bMins += m; bDist += Number(w.distance) || 0; }
-          if (w.sport === 'run') { rMins += m; rDist += Number(w.distance) || 0; }
-          if (w.sport === 'strength') { stMins += m; }
+          const s = getWorkoutDurationSeconds(w);
+          totalSecs += s;
+          if (w.sport === 'swim') { sSecs += s; sDist += Number(w.distance) || 0; }
+          if (w.sport === 'bike') { bSecs += s; bDist += Number(w.distance) || 0; }
+          if (w.sport === 'run') { rSecs += s; rDist += Number(w.distance) || 0; }
+          if (w.sport === 'strength') { stSecs += s; }
         }
       });
 
@@ -1956,16 +1979,16 @@
         margin: { left: 14, right: 14 },
         head: [['Gesamtzeit', 'Schwimmen', 'Radfahren', 'Laufen', 'Kraft', 'Einheiten']],
         body: [[
-          formatDuration(totalMins),
-          `${Math.round(sDist)} m\n(${formatDuration(sMins)})`,
-          `${formatNumberDE(bDist, 1)} km\n(${formatDuration(bMins)})`,
-          `${formatNumberDE(rDist, 1)} km\n(${formatDuration(rMins)})`,
-          formatDuration(stMins),
+          formatDuration(totalSecs),
+          `${Math.round(sDist)} m\n(${formatDuration(sSecs)})`,
+          `${formatNumberDE(bDist, 1)} km\n(${formatDuration(bSecs)})`,
+          `${formatNumberDE(rDist, 1)} km\n(${formatDuration(rSecs)})`,
+          formatDuration(stSecs),
           `${sessionCount} Stk.`
         ]],
         theme: 'grid',
         headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
-        bodyStyles: { textColor: [15, 23, 42], fontSize: 8, cellPadding: 2.5, fontStyle: 'bold', halign: 'center' },
+        bodyStyles: { textColor: [15, 23, 42], fontSize: 7.5, cellPadding: 2.5, fontStyle: 'bold', halign: 'center' },
         styles: { lineColor: [203, 213, 225], lineWidth: 0.2 }
       });
 
@@ -1983,9 +2006,11 @@
         } else {
           dayItems.forEach((w, idx) => {
             const label = SPORT_META[w.sport]?.label || w.sport;
-            const details = [`Zeit: ${formatDuration(w.durationMinutes)}`];
+            const durSecs = getWorkoutDurationSeconds(w);
+            const details = [`Zeit: ${formatDuration(durSecs)}`];
             if (w.distance) details.push(`Dist: ${w.distance}${w.sport === 'swim' ? 'm' : 'km'}`);
-            if (w.pace) details.push(`Pace: ${w.pace}/km`);
+            const paceStr = w.pace || (w.sport === 'run' ? calculateRunPace(w.distance, durSecs) : '');
+            if (paceStr) details.push(`Pace: ${paceStr}/km`);
             if (w.heartRate) details.push(`ø HF: ${w.heartRate} bpm`);
             if (w.elevation !== undefined && w.elevation !== '') details.push(`Höhenmeter: ${w.elevation} hm`);
             if (w.watts) details.push(`ø Watt: ${w.watts}W`);
@@ -2095,15 +2120,36 @@
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
+      // 1. Direkter Datei-Speicherdialog (überschreibt vorhandene Datei ohne (1), (2), ... anzuhängen)
+      if (window.showSaveFilePicker && !isIOS) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+              description: 'JSON Backup',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonContent);
+          await writable.close();
+          showToast('Backup gespeichert (TrainingsLog_Backup.json)');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // 2. iPhone & iPad: Apple Teilen-Menü („In Dateien sichern“ -> „Ersetzen“ wählen)
       try {
         if (isIOS && navigator.share && navigator.canShare) {
           const file = new File([jsonContent], fileName, { type: 'application/json' });
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
-              title: 'TrainingsLog Backup'
+              title: fileName
             });
-            showToast('Backup über Teilen-Menü gesichert');
+            showToast('Backup vorbereitet – in Dateien sichern & ggf. ersetzen');
             return;
           }
         }
@@ -2111,12 +2157,14 @@
         if (err && err.name === 'AbortError') return;
       }
 
+      // 3. Fallback-Download mit festem Dateinamen
       try {
-        const blob = new Blob([jsonContent], { type: 'application/octet-stream' });
+        const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const dlAnchor = document.createElement('a');
         dlAnchor.href = url;
         dlAnchor.download = fileName;
+        dlAnchor.setAttribute('download', fileName);
         dlAnchor.style.display = 'none';
         document.body.appendChild(dlAnchor);
         dlAnchor.click();
@@ -2126,7 +2174,7 @@
         if (isIOS && isStandalone) {
           showToast('Tipp: Falls kein Dialog erscheint, im Safari-Browser öffnen');
         } else {
-          showToast('Backup-Datei wird heruntergeladen');
+          showToast('Backup gespeichert (TrainingsLog_Backup.json)');
         }
       } catch (e) {
         showToast('Fehler beim Erstellen des Backups');
@@ -2195,7 +2243,7 @@
         btn.addEventListener('click', () => selectSportTab(btn.dataset.sport));
       });
 
-      ['workout-hours', 'workout-minutes', 'swim-distance', 'run-distance'].forEach(id => {
+      ['workout-hours', 'workout-minutes', 'workout-seconds', 'swim-distance', 'run-distance'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', recalculateLivePaces);
       });
